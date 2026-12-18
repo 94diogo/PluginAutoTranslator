@@ -40,6 +40,18 @@ namespace pat::worker
 			}
 		}
 
+			// Shown when the run finished but no text needed a translation (only English plugins, or
+			// only plugins whose model is not installed).
+			std::string NothingNotice(mcmat::text::Lang a_lang)
+			{
+				switch (a_lang) {
+				case mcmat::text::Lang::kEnglish: return "No plugin needed translation.";
+				case mcmat::text::Lang::kSpanish: return "Ningún plugin necesitaba traducción.";
+				case mcmat::text::Lang::kItalian: return "Nessun plugin aveva bisogno di traduzione.";
+				default: return "Nenhum plugin precisou de tradução.";
+				}
+			}
+
 
 		// The HUD only shows messages while a game is loaded. The worker starts on the main menu, so a
 		// notice raised before the player loads a save is kept (only the latest one) and shown then.
@@ -136,6 +148,7 @@ namespace pat::worker
 			mcmat::engine::Init(a_modDir);
 
 			bool wrote = false;
+			bool stopped = false;  // the engine became unavailable: no finish notice
 			for (const auto& info : todo) {
 				std::vector<plugins::Field> fields;
 				if (!plugins::ReadTexts(info, fields)) {
@@ -158,6 +171,7 @@ namespace pat::worker
 				if (!missing.empty()) {
 					if (translate::Run(missing, answers, a_lang, retry) == translate::Outcome::kUnavailable) {
 						spdlog::error("engine unavailable: {} and the rest stop for this session", info.name);
+						stopped = true;
 						break;
 					}
 					for (std::size_t i = 0; i < missing.size(); ++i) {
@@ -194,8 +208,8 @@ namespace pat::worker
 			}
 
 			mcmat::engine::Unload();
-			if (wrote) {
-				Notice(DoneNotice(a_lang));
+			if (!stopped) {
+				Notice(wrote ? DoneNotice(a_lang) : NothingNotice(a_lang));
 			}
 		}
 	}
