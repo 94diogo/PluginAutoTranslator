@@ -1,0 +1,1 @@
+Translates the text of every plugin (names, descriptions, quests, messages, books) into the language you play in. Automatic, offline, done once, without changing the plugin files. Uses the game's own translations when they exist and Dynamic String Distributor to deliver the result. Dialogue is in a separate mod.
