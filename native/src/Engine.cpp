@@ -163,7 +163,9 @@ namespace mcmat::engine
 		const std::string name(a_model);
 		auto*             model = GetModel(name);
 		if (!model) {
-			return Result::kUnavailable;
+			// Only this route is missing its model: the texts that need it are left as they
+			// are, and the other routes still run (the session is not stopped).
+			return Result::kFailed;
 		}
 		S().lastUse[name] = ++S().uses;
 

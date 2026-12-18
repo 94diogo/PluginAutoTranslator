@@ -6,6 +6,7 @@
 #include "Text.h"
 
 #include <algorithm>
+#include <map>
 
 namespace pat::translate
 {
@@ -31,6 +32,13 @@ namespace pat::translate
 				}
 			}
 			return false;
+		}
+
+		// An answer still in the source's script is an echo, not English.
+		bool Echo(const std::string& a_answer)
+		{
+			const auto e = mcmat::text::Count(a_answer);
+			return e.cyrillic + e.kanaOnly + e.cjk + e.hangul > 0;
 		}
 
 		// A piece longer than the model takes at once is cut at sentence ends (or at a space).
@@ -86,9 +94,10 @@ namespace pat::translate
 		}
 	}
 
-	Outcome Run(const std::vector<std::string>& a_sources, std::vector<std::string>& a_out)
+	Outcome Run(const std::vector<std::string>& a_sources, std::vector<std::string>& a_out, mcmat::text::Lang a_target, std::vector<bool>& a_retry)
 	{
 		a_out.assign(a_sources.size(), std::string{});
+		a_retry.assign(a_sources.size(), false);
 
 		// The plugin's texts together say which language it is written in: a short name
 		// ("Summon Wolf") is judged with that evidence.
@@ -97,67 +106,126 @@ namespace pat::translate
 			context += mcmat::text::Count(src);
 		}
 
-		// Only the pieces the English model should take (same rule as MCM Auto Translator).
+		// Each text takes one route (a model, or two: source to English, then English to the
+		// target), the one PickModel gives its first translatable piece. The same rule as
+		// MCM Auto Translator. Pieces that want another route stay as they are.
 		struct Item
 		{
 			std::size_t                     source;
 			std::vector<mcmat::text::Piece> pieces;
 		};
-		std::vector<Item> items;
+		std::map<std::string, std::vector<Item>> byRoute;
 		for (std::size_t i = 0; i < a_sources.size(); ++i) {
-			auto pieces = SplitLong(mcmat::text::Split(a_sources[i]));
-			bool any = false;
+			auto        pieces = SplitLong(mcmat::text::Split(a_sources[i]));
+			std::string chosen;
 			for (auto& piece : pieces) {
 				if (!piece.translate) {
 					continue;
 				}
-				const auto core = mcmat::text::Trim(piece.text);
-				if (CodeName(core) || mcmat::text::PickModel(core, mcmat::text::Lang::kPortugueseBR, context) != "en-pt") {
+				const auto       core = mcmat::text::Trim(piece.text);
+				const std::string route = CodeName(core) ? std::string{} : std::string(mcmat::text::PickModel(core, a_target, context));
+				if (route.empty() || (!chosen.empty() && route != chosen)) {
 					piece.translate = false;
 				} else {
-					any = true;
+					chosen = route;
 				}
 			}
-			if (any) {
-				items.push_back({ i, std::move(pieces) });
+			if (!chosen.empty()) {
+				byRoute[chosen].push_back({ i, std::move(pieces) });
 			}
 		}
 
-		std::size_t begin = 0;
-		while (begin < items.size()) {
-			std::size_t              end = begin, chars = 0;
-			std::vector<std::string> inputs;
-			while (end < items.size() && end - begin < kBatchTexts && chars < kBatchChars) {
-				for (const auto& piece : items[end].pieces) {
-					if (piece.translate) {
-						inputs.emplace_back(mcmat::text::Trim(piece.text));
-						chars += piece.text.size();
-					}
-				}
-				++end;
-			}
+		for (const auto& [route, items] : byRoute) {
+			const auto [firstView, secondView] = mcmat::text::SplitRoute(route);
+			const std::string first(firstView);
+			const std::string second(secondView);
+			// The first step's answers are English when it goes to English (ru-en, ja-en...).
+			const bool firstIsEnglish = first.ends_with("-en");
 
-			std::vector<std::string> answers;
-			const auto               state = mcmat::engine::Translate("en-pt", inputs, answers);
-			if (state == mcmat::engine::Result::kUnavailable) {
-				return Outcome::kUnavailable;
-			}
-			const bool ok = state == mcmat::engine::Result::kOk && answers.size() == inputs.size();
-			if (ok) {
-				std::size_t next = 0;
-				for (std::size_t k = begin; k < end; ++k) {
-					const auto& src = a_sources[items[k].source];
-					std::string result = mcmat::text::StripModelNoise(src, Assemble(items[k].pieces, answers, next), mcmat::text::Lang::kPortugueseBR);
-					result = mcmat::text::ToBrazilian(std::move(result));
-					const bool sane = !result.empty() && mcmat::text::ValidUtf8(result) &&
-					                  result.size() <= src.size() * 4 + 40 && mcmat::text::TokensKept(src, result) &&
-					                  !(result.size() > src.size() && result.starts_with(src));
-					if (sane) {
-						a_out[items[k].source] = std::move(result);
+			std::size_t begin = 0;
+			while (begin < items.size()) {
+				std::size_t              end = begin, chars = 0;
+				std::vector<std::string> inputs;
+				while (end < items.size() && end - begin < kBatchTexts && chars < kBatchChars) {
+					for (const auto& piece : items[end].pieces) {
+						if (piece.translate) {
+							inputs.emplace_back(mcmat::text::Trim(piece.text));
+							chars += piece.text.size();
+						}
+					}
+					++end;
+				}
+
+				std::vector<std::string> answers;
+				auto                     state = mcmat::engine::Translate(first, inputs, answers);
+				if (state == mcmat::engine::Result::kUnavailable) {
+					return Outcome::kUnavailable;
+				}
+				bool ok = state == mcmat::engine::Result::kOk && answers.size() == inputs.size();
+
+				if (ok && firstIsEnglish) {
+					for (auto& answer : answers) {
+						if (Echo(answer)) {
+							answer.clear();
+						}
 					}
 				}
+				// The English answers, kept for the game-term check of Portuguese.
+				std::vector<std::string> english;
+				if (ok && !second.empty()) {
+					english = answers;
+					std::vector<std::string> pivot;
+					std::vector<std::size_t> at;
+					for (std::size_t i = 0; i < answers.size(); ++i) {
+						if (!mcmat::text::Trim(answers[i]).empty()) {
+							pivot.emplace_back(mcmat::text::Trim(answers[i]));
+							at.push_back(i);
+						}
+					}
+					std::vector<std::string> targetAnswers;
+					state = mcmat::engine::Translate(second, pivot, targetAnswers);
+					if (state == mcmat::engine::Result::kUnavailable) {
+						return Outcome::kUnavailable;
+					}
+					if (state != mcmat::engine::Result::kOk || targetAnswers.size() != pivot.size()) {
+						ok = false;
+					} else {
+						for (auto& answer : answers) {
+							answer.clear();
+						}
+						for (std::size_t k = 0; k < at.size(); ++k) {
+							answers[at[k]] = std::move(targetAnswers[k]);
+						}
+					}
+				}
+
+				if (!ok) {
+					// The engine failed for these texts (a model is missing or a call failed).
+					for (std::size_t k = begin; k < end; ++k) {
+						a_retry[items[k].source] = true;
+					}
+				} else {
+					std::size_t next = 0;
+					for (std::size_t k = begin; k < end; ++k) {
+						const auto&       src = a_sources[items[k].source];
+						const std::size_t start = next;
+						std::string       result = mcmat::text::StripModelNoise(src, Assemble(items[k].pieces, answers, next), a_target);
+						if (a_target == mcmat::text::Lang::kPortugueseBR) {
+							std::size_t at = start;
+							const auto  englishText = english.empty() ? std::string{} : Assemble(items[k].pieces, english, at);
+							result = mcmat::text::GameTermsPt(englishText.empty() ? std::string_view(src) : std::string_view(englishText),
+								mcmat::text::ToBrazilian(std::move(result)));
+						}
+						const bool sane = !result.empty() && mcmat::text::ValidUtf8(result) &&
+						                  result.size() <= src.size() * 4 + 40 && mcmat::text::TokensKept(src, result) &&
+						                  !(result.size() > src.size() && result.starts_with(src));
+						if (sane) {
+							a_out[items[k].source] = std::move(result);
+						}
+					}
+				}
+				begin = end;
 			}
-			begin = end;
 		}
 		return Outcome::kDone;
 	}

@@ -34,17 +34,69 @@ namespace
 		return std::filesystem::path(std::wstring(buffer, length)).parent_path();
 	}
 
+	// The file the player downloaded says which language it is for (as in MCM Auto Translator).
+	std::optional<mcmat::text::Lang> ReadLanguage(const std::filesystem::path& a_ini, std::wstring& a_code)
+	{
+		wchar_t value[64]{};
+		::GetPrivateProfileStringW(L"General", L"Language", L"", value, static_cast<DWORD>(std::size(value)), a_ini.c_str());
+		a_code = value;
+		std::wstring language(value);
+		for (auto& c : language) {
+			c = static_cast<wchar_t>(::towupper(c));
+		}
+		using mcmat::text::Lang;
+		if (language == L"PTBR" || language == L"PORTUGUESE") {
+			return Lang::kPortugueseBR;
+		}
+		if (language == L"RUSSIAN") {
+			return Lang::kRussian;
+		}
+		if (language == L"JAPANESE") {
+			return Lang::kJapanese;
+		}
+		if (language == L"CHINESE") {
+			return Lang::kChinese;
+		}
+		if (language == L"ENGLISH") {
+			return Lang::kEnglish;
+		}
+		if (language == L"SPANISH") {
+			return Lang::kSpanish;
+		}
+		if (language == L"KOREAN") {
+			return Lang::kKorean;
+		}
+		if (language == L"ITALIAN") {
+			return Lang::kItalian;
+		}
+		return std::nullopt;
+	}
+
 	void OnDataLoaded()
 	{
 		const auto dataDir = GameDir() / L"Data";
-		const auto modDir = dataDir / L"SKSE" / L"Plugins" / L"PluginAutoTranslator";
-		auto       userDir = SKSE::log::log_directory();
-		if (!userDir) {
-			spdlog::error("no SKSE folder in Documents: nothing will be translated");
+		const auto pluginsDir = dataDir / L"SKSE" / L"Plugins";
+		const auto modDir = pluginsDir / L"PluginAutoTranslator";
+
+		std::wstring code;
+		const auto   language = ReadLanguage(pluginsDir / L"PluginAutoTranslator.ini", code);
+		if (!language) {
+			spdlog::error("PluginAutoTranslator.ini has no valid Language: nothing will be translated");
 			return;
 		}
-		*userDir /= "PluginAutoTranslator";
-		pat::worker::Start(dataDir, *userDir, modDir);
+		spdlog::info("language {}", mcmat::text::Narrow(code));
+
+		// The state and cache live in %LOCALAPPDATA% (not Documents: OneDrive locks those files).
+		// One folder per language: a player who switches packages starts clean.
+		wchar_t* local = nullptr;
+		_wdupenv_s(&local, nullptr, L"LOCALAPPDATA");
+		if (!local) {
+			spdlog::error("LOCALAPPDATA not set: nothing will be translated");
+			return;
+		}
+		std::filesystem::path userDir = std::filesystem::path(local) / L"PluginAutoTranslator" / code;
+		std::free(local);
+		pat::worker::Start(dataDir, userDir, modDir, *language);
 	}
 
 	void OnSKSEMessage(SKSE::MessagingInterface::Message* a_msg)

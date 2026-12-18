@@ -51,7 +51,7 @@ namespace pat::worker
 			return out;
 		}
 
-		void Run(std::filesystem::path a_dataDir, std::filesystem::path a_modDir)
+		void Run(std::filesystem::path a_dataDir, std::filesystem::path a_modDir, mcmat::text::Lang a_lang)
 		{
 			::SetThreadPriority(::GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
 
@@ -135,12 +135,18 @@ namespace pat::worker
 				}
 
 				std::vector<std::string> answers;
+				std::vector<bool>        retry;
+				bool                     incomplete = false;  // some text must be tried again on a later run
 				if (!missing.empty()) {
-					if (translate::Run(missing, answers) == translate::Outcome::kUnavailable) {
+					if (translate::Run(missing, answers, a_lang, retry) == translate::Outcome::kUnavailable) {
 						spdlog::error("engine unavailable: {} and the rest stop for this session", info.name);
 						break;
 					}
 					for (std::size_t i = 0; i < missing.size(); ++i) {
+						if (retry[i]) {
+							incomplete = true;  // not cached: an empty answer here would stay empty for good
+							continue;
+						}
 						cache[missing[i]] = answers[i];
 					}
 					output::SaveCache(info.name, cache);
@@ -160,7 +166,11 @@ namespace pat::worker
 					continue;
 				}
 				wrote = wrote || !entries.empty();
-				states[info.name] = { info.size, info.mtime, entries.size(), output::kRules };
+				if (incomplete) {
+					states.erase(info.name);  // not marked done: the plugin is looked at again next time
+				} else {
+					states[info.name] = { info.size, info.mtime, entries.size(), output::kRules };
+				}
 				output::SaveStates(states);
 				spdlog::info("{}: {} texts, {} translated now", info.name, fields.size(), entries.size());
 			}
@@ -172,11 +182,11 @@ namespace pat::worker
 		}
 	}
 
-	void Start(std::filesystem::path a_dataDir, std::filesystem::path a_userDir, std::filesystem::path a_modDir)
+	void Start(std::filesystem::path a_dataDir, std::filesystem::path a_userDir, std::filesystem::path a_modDir, mcmat::text::Lang a_lang)
 	{
 		output::Init(std::move(a_userDir), a_dataDir / L"SKSE" / L"Plugins" / L"DynamicStringDistributor");
-		std::thread([dataDir = std::move(a_dataDir), modDir = std::move(a_modDir)]() {
-			Run(dataDir, modDir);
+		std::thread([dataDir = std::move(a_dataDir), modDir = std::move(a_modDir), a_lang]() {
+			Run(dataDir, modDir, a_lang);
 		}).detach();
 	}
 }
