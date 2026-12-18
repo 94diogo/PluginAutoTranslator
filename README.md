@@ -23,7 +23,7 @@ licenses/                     GPL-3.0, MPL-2.0, third-party notices
 nexus/                        page description and summary
 ```
 
-The translation engine (`mcmat_translator.dll`) and the language models (`en-pt`, `pt-en`, `en-es`, `es-en`, `en-it`, `it-en`) are built and fetched from the MCM Auto Translator source: https://github.com/94diogo/MCMAutoTranslator (see its `translator/` and `models/`).
+The translation engine (`mcmat_translator.dll`) and the language models (`en-pt`, `en-es`, `es-en`, `en-it`, `it-en`, and the source models `ru-en`, `ja-en`, `ko-en`, `zh-en`) are built and fetched from the MCM Auto Translator source: https://github.com/94diogo/MCMAutoTranslator (see its `translator/` and `models/`).
 
 ## Build
 
