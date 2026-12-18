@@ -1,8 +1,9 @@
-MCM Auto Translator - licences
+﻿Plugin Auto Translator - licences
 
-Source code of both libraries, with the exact commits and patches they were built from: https://github.com/94diogo/MCMAutoTranslator
+Source code of the plugin: https://github.com/94diogo/PluginAutoTranslator
+Source code of the translation engine, with the exact commits and patches it was built from: https://github.com/94diogo/MCMAutoTranslator
 
-== MCMAutoTranslator.dll (the SKSE plugin) ==
+== PluginAutoTranslator.dll (the SKSE plugin) ==
 
 Licensed under the GNU General Public License, version 3 or later (GPL-3.0.txt), because it links
 CommonLibSSE-NG. Built into it:

@@ -3,3 +3,4 @@ build_log.txt
 vcpkg_installed/
 *.user
 *.suo
+releases/

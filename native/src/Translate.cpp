@@ -161,6 +161,8 @@ namespace pat::translate
 				if (state == mcmat::engine::Result::kUnavailable) {
 					return Outcome::kUnavailable;
 				}
+				const bool missing = state == mcmat::engine::Result::kMissing;
+				bool       missingSecond = false;
 				bool ok = state == mcmat::engine::Result::kOk && answers.size() == inputs.size();
 
 				if (ok && firstIsEnglish) {
@@ -189,6 +191,7 @@ namespace pat::translate
 					}
 					if (state != mcmat::engine::Result::kOk || targetAnswers.size() != pivot.size()) {
 						ok = false;
+						missingSecond = state == mcmat::engine::Result::kMissing;
 					} else {
 						for (auto& answer : answers) {
 							answer.clear();
@@ -200,9 +203,9 @@ namespace pat::translate
 				}
 
 				if (!ok) {
-					// The engine failed for these texts (a model is missing or a call failed).
+					// A missing model is final: its texts stay as they are. A failed call is tried again later.
 					for (std::size_t k = begin; k < end; ++k) {
-						a_retry[items[k].source] = true;
+						a_retry[items[k].source] = !missing && !missingSecond;
 					}
 				} else {
 					std::size_t next = 0;

@@ -16,6 +16,7 @@ namespace mcmat::engine
 		kOk,
 		kUnavailable,  // engine or model missing or given up on: nothing to do this session
 		kFailed,       // this call failed; the model is loaded again on the next one
+		kMissing,      // the model is not installed or damaged: it stays so until the mod is reinstalled; the texts are not retried
 	};
 
 	// Translates a_in with the model in models/<a_model>. a_out is left empty unless kOk.

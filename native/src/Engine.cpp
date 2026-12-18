@@ -165,7 +165,7 @@ namespace mcmat::engine
 		if (!model) {
 			// Only this route is missing its model: the texts that need it are left as they
 			// are, and the other routes still run (the session is not stopped).
-			return Result::kFailed;
+			return Result::kMissing;
 		}
 		S().lastUse[name] = ++S().uses;
 
