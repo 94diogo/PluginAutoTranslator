@@ -48,23 +48,13 @@ namespace
 		if (language == L"PTBR" || language == L"PORTUGUESE") {
 			return Lang::kPortugueseBR;
 		}
-		if (language == L"RUSSIAN") {
-			return Lang::kRussian;
-		}
-		if (language == L"JAPANESE") {
-			return Lang::kJapanese;
-		}
-		if (language == L"CHINESE") {
-			return Lang::kChinese;
-		}
+		// Russian, Japanese, Chinese and Korean are left out for now: the game's book and note
+		// font has no glyphs for them, so their texts show as empty boxes (tested in game).
 		if (language == L"ENGLISH") {
 			return Lang::kEnglish;
 		}
 		if (language == L"SPANISH") {
 			return Lang::kSpanish;
-		}
-		if (language == L"KOREAN") {
-			return Lang::kKorean;
 		}
 		if (language == L"ITALIAN") {
 			return Lang::kItalian;
