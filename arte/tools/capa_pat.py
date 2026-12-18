@@ -1,4 +1,4 @@
-"""Plugin Auto Translator cover, built like the SKSE Menu cover (stacked title in the left column).
+﻿"""Plugin Auto Translator cover, built like the SKSE Menu cover (stacked title in the left column).
 Scene (pixel art, followers, camp) from arte/capa_cena_bruta.png. The scene is moved 140 px to the
 right (left edge padded with a mirrored copy of the forest) so the title has the left column.
 Title letters: FAE/MCM pixel lettering; only G is drawn here (the FAE title has no G).
@@ -14,8 +14,8 @@ from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "capa_cena_bruta.png")
 OUT = os.path.join(HERE, "..", "nexus", "capa", "capa_pat.png")
-FAE_EDIT = r"C:\Users\diogo\Claude\Skyrim\Mods\FollowerAutoEquip\nexus\imagens\tools-edicao"
-MCM_TOOLS = r"C:\Users\diogo\Claude\Skyrim\Mods\MCMAutoTranslator\arte\tools"
+FAE_EDIT = os.path.join(HERE, "..", "..", "..", "FollowerAutoEquip", "nexus", "imagens", "tools-edicao")  # sibling mod folder
+MCM_TOOLS = os.path.join(HERE, "..", "..", "..", "MCMAutoTranslator", "arte", "tools")  # sibling mod folder
 sys.path.insert(0, FAE_EDIT)
 sys.path.insert(0, MCM_TOOLS)
 import fonte_capa as F  # noqa: E402

@@ -16,8 +16,27 @@ namespace pat::worker
 {
 	namespace
 	{
-		constexpr auto kDoneNotice = "Plugins traduzidos. Reinicie o jogo."sv;
-		constexpr auto kStartNotice = "Traduzindo plugins..."sv;
+		// On-screen notices, in the language the player chose (Portuguese when unknown).
+		std::string StartNotice(mcmat::text::Lang a_lang)
+		{
+			switch (a_lang) {
+			case mcmat::text::Lang::kEnglish: return "Translating plugins...";
+			case mcmat::text::Lang::kSpanish: return "Traduciendo plugins...";
+			case mcmat::text::Lang::kItalian: return "Traduzione dei plugin...";
+			default: return "Traduzindo plugins...";
+			}
+		}
+
+		std::string DoneNotice(mcmat::text::Lang a_lang)
+		{
+			switch (a_lang) {
+			case mcmat::text::Lang::kEnglish: return "Plugins translated. Restart the game.";
+			case mcmat::text::Lang::kSpanish: return "Plugins traducidos. Reinicia el juego.";
+			case mcmat::text::Lang::kItalian: return "Plugin tradotti. Riavvia il gioco.";
+			default: return "Plugins traduzidos. Reinicie o jogo.";
+			}
+		}
+
 
 		void Notice(std::string a_text)
 		{
@@ -28,28 +47,6 @@ namespace pat::worker
 			}
 		}
 
-		// Plugins to translate this session when Data\SKSE\Plugins\PluginAutoTranslator.ini has
-		// [Debug] Only=A.esp,B.esp (testing). Empty: all of them.
-		std::set<std::string> OnlyList(const std::filesystem::path& a_ini)
-		{
-			std::set<std::string> out;
-			wchar_t               value[4096]{};
-			::GetPrivateProfileStringW(L"Debug", L"Only", L"", value, static_cast<DWORD>(std::size(value)), a_ini.c_str());
-			std::string list = mcmat::text::Narrow(value);
-			std::string item;
-			for (const char c : list + ',') {
-				if (c == ',') {
-					item = std::string(mcmat::text::Trim(item));
-					if (!item.empty()) {
-						out.insert(mcmat::text::LowerAscii(item));
-					}
-					item.clear();
-				} else {
-					item += c;
-				}
-			}
-			return out;
-		}
 
 		void Run(std::filesystem::path a_dataDir, std::filesystem::path a_modDir, mcmat::text::Lang a_lang)
 		{
@@ -64,7 +61,6 @@ namespace pat::worker
 			const auto pluginsTxt = std::filesystem::path(local) / L"Skyrim Special Edition" / L"plugins.txt";
 			std::free(local);
 
-			const auto only = OnlyList(a_dataDir / L"SKSE" / L"Plugins" / L"PluginAutoTranslator.ini");
 			const auto active = plugins::ActivePlugins(pluginsTxt);
 			auto       states = output::LoadStates();
 
@@ -73,7 +69,8 @@ namespace pat::worker
 				activeSet.insert(name);
 			}
 			// Plugins that left the load order: their files go.
-			for (auto it = states.begin(); it != states.end();) {
+			// An empty list (missing or unreadable plugins.txt) must not delete everything: skip this step then.
+			for (auto it = states.begin(); !active.empty() && it != states.end();) {
 				if (!activeSet.contains(it->first)) {
 					output::RemoveEntries(it->first);
 					it = states.erase(it);
@@ -85,7 +82,7 @@ namespace pat::worker
 			// Plugins with work to do: new, changed, or never finished.
 			std::vector<plugins::Info> todo;
 			for (const auto& name : active) {
-				if (plugins::IsOfficial(name) || (!only.empty() && !only.contains(mcmat::text::LowerAscii(name)))) {
+				if (plugins::IsOfficial(name)) {
 					continue;
 				}
 				plugins::Info info;
@@ -114,7 +111,7 @@ namespace pat::worker
 			}
 
 			spdlog::info("{} plugins to translate", todo.size());
-			Notice(std::string(kStartNotice));
+			Notice(StartNotice(a_lang));
 			mcmat::engine::Init(a_modDir);
 
 			bool wrote = false;
@@ -177,7 +174,7 @@ namespace pat::worker
 
 			mcmat::engine::Unload();
 			if (wrote) {
-				Notice(std::string(kDoneNotice));
+				Notice(DoneNotice(a_lang));
 			}
 		}
 	}
