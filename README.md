@@ -4,7 +4,7 @@ Source code of **Plugin Auto Translator**, a Skyrim Special Edition mod that tra
 
 The mod itself is on Nexus Mods. This repository holds the source of the SKSE plugin, published as its licence requires.
 
-Dialogue has its own mod (Dialogue Auto Translator). Menus are translated by [MCM Auto Translator](https://github.com/94diogo/MCMAutoTranslator), whose translation engine this mod uses.
+Dialogue will be a separate mod, planned for later. Menus are translated by [MCM Auto Translator](https://github.com/94diogo/MCMAutoTranslator), whose translation engine this mod uses.
 
 ## What is here
 
@@ -30,13 +30,15 @@ The translation engine (`mcmat_translator.dll`) and the language models (`en-pt`
 Requirements: Visual Studio 2022 Build Tools (C++ workload), CMake 3.21+, Ninja, vcpkg with `VCPKG_ROOT` set, and the CommonLibSSE-NG checkout (alandtse fork, tag v16.12.0) in `extern/CommonLibSSE-NG`.
 
 ```powershell
-git clone --recurse-submodules https://github.com/94diogo/PluginAutoTranslator
-cd PluginAutoTranslator\native
+git clone https://github.com/94diogo/PluginAutoTranslator
+cd PluginAutoTranslator
+git clone --branch v16.12.0 --depth 1 https://github.com/alandtse/CommonLibSSE-NG extern/CommonLibSSE-NG
+cd native
 cmake --preset release
 cmake --build build/release
 ```
 
-Other checkout of CommonLibSSE-NG: `cmake --preset release -DCOMMONLIB_DIR=C:/path/to/CommonLibSSE-NG`.
+The DLL is `native/build/release/PluginAutoTranslator.dll`. To run it, the engine `mcmat_translator.dll` and the models must sit in `Data\SKSE\Plugins\PluginAutoTranslator\` (see the release packages). Another checkout of CommonLibSSE-NG: `cmake --preset release -DCOMMONLIB_DIR=C:/path/to/CommonLibSSE-NG`.
 
 One build covers SE and AE (Address Library).
 

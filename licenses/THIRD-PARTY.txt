@@ -13,6 +13,9 @@ CommonLibSSE-NG. Built into it:
 2. spdlog, {fmt}, LZ4: texts below.
 
 == mcmat_translator.dll (the translation engine) ==
+Built from MCMAutoTranslator commit 24229b0 (translator/src unchanged since) with translator/build.ps1, which pins
+mozilla/translations 69c16b7. Release build, x64, SHA-256 1162a786df729139b02c077434361896b52223391f2fc89cb745be7f53578cf5.
+
 
 A separate library with a C interface, loaded by the plugin when there is text to translate. Its own source
 files are under the Mozilla Public License 2.0 (MPL-2.0.txt). Built into it:

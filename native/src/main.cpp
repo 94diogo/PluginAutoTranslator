@@ -91,8 +91,13 @@ namespace
 
 	void OnSKSEMessage(SKSE::MessagingInterface::Message* a_msg)
 	{
-		if (a_msg && a_msg->type == SKSE::MessagingInterface::kDataLoaded) {
+		if (!a_msg) {
+			return;
+		}
+		if (a_msg->type == SKSE::MessagingInterface::kDataLoaded) {
 			OnDataLoaded();
+		} else if (a_msg->type == SKSE::MessagingInterface::kPostLoadGame || a_msg->type == SKSE::MessagingInterface::kNewGame) {
+			pat::worker::OnGameLoaded();
 		}
 	}
 }

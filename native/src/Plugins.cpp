@@ -273,7 +273,10 @@ namespace pat::plugins
 		if (official.contains(lower)) {
 			return true;
 		}
-		// Creation Club: ccXXXXXXXX.esl / .esm / .esp shipped with the game.
-		return lower.starts_with("cc") && (lower.ends_with(".esl") || lower.ends_with(".esm") || lower.ends_with(".esp"));
+		// Creation Club files shipped with the game: ccXXXSSE###-Name.esl / .esm (e.g. ccBGSSSE001-Fish.esm).
+		// The pattern is checked strictly, so a user plugin that only starts with "cc" is still read.
+		const auto digit = [&](std::size_t a_i) { return lower[a_i] >= '0' && lower[a_i] <= '9'; };
+		return lower.size() > 12 && lower.starts_with("cc") && lower.substr(5, 3) == "sse" && digit(8) && digit(9) &&
+		       digit(10) && lower[11] == '-' && (lower.ends_with(".esl") || lower.ends_with(".esm"));
 	}
 }

@@ -8,6 +8,8 @@
 #include "Plugins.h"
 #include "Translate.h"
 
+#include <mutex>
+#include <optional>
 #include <set>
 #include <thread>
 #include <unordered_set>
@@ -38,13 +40,31 @@ namespace pat::worker
 		}
 
 
-		void Notice(std::string a_text)
+		// The HUD only shows messages while a game is loaded. The worker starts on the main menu, so a
+		// notice raised before the player loads a save is kept (only the latest one) and shown then.
+		std::mutex                gNoticeMutex;
+		bool                      gInGame = false;
+		std::optional<std::string> gPendingNotice;
+
+		void ShowNow(std::string a_text)
 		{
 			if (auto* tasks = SKSE::GetTaskInterface()) {
 				tasks->AddUITask([text = std::move(a_text)]() {
 					RE::SendHUDMessage::ShowHUDMessage(text.c_str());
 				});
 			}
+		}
+
+		void Notice(std::string a_text)
+		{
+			{
+				std::lock_guard lock(gNoticeMutex);
+				if (!gInGame) {
+					gPendingNotice = std::move(a_text);
+					return;
+				}
+			}
+			ShowNow(std::move(a_text));
 		}
 
 
@@ -176,6 +196,20 @@ namespace pat::worker
 			if (wrote) {
 				Notice(DoneNotice(a_lang));
 			}
+		}
+	}
+
+	void OnGameLoaded()
+	{
+		std::optional<std::string> pending;
+		{
+			std::lock_guard lock(gNoticeMutex);
+			gInGame = true;
+			pending = std::move(gPendingNotice);
+			gPendingNotice.reset();
+		}
+		if (pending) {
+			ShowNow(std::move(*pending));
 		}
 	}
 
