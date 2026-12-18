@@ -8,6 +8,7 @@
 #include "Plugins.h"
 #include "Translate.h"
 
+#include <chrono>
 #include <mutex>
 #include <optional>
 #include <set>
@@ -209,7 +210,11 @@ namespace pat::worker
 			gPendingNotice.reset();
 		}
 		if (pending) {
-			ShowNow(std::move(*pending));
+			// The HUD is not ready while the save loads, so the message would be lost: show it a few seconds later.
+			std::thread([text = std::move(*pending)]() {
+				std::this_thread::sleep_for(std::chrono::seconds(6));
+				ShowNow(text);
+			}).detach();
 		}
 	}
 
