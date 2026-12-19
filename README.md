@@ -1,6 +1,6 @@
 ﻿# Plugin Auto Translator: source
 
-Source code of **Plugin Auto Translator**, a Skyrim Special Edition mod that translates the text of the plugins (ESP/ESM) of your load order into Brazilian Portuguese, English, Spanish or Italian (one download per language): item, spell, perk and NPC names, descriptions, books, quest and message text. It works offline, once, and keeps the result. It does not change any plugin file: the translations go through Dynamic String Distributor (DSD).
+Source code of **Plugin Auto Translator**, a Skyrim Special Edition mod that translates the text of the plugins (ESP/ESM) of your load order into Brazilian Portuguese, English, Spanish, Italian or German (one download per language): item, spell, perk and NPC names, descriptions, books, quest and message text. It works offline, once, and keeps the result. It does not change any plugin file: the translations go through Dynamic String Distributor (DSD).
 
 The mod itself is on Nexus Mods. This repository holds the source of the SKSE plugin, published as its licence requires.
 

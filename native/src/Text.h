@@ -17,6 +17,7 @@ namespace mcmat::text
 		kSpanish,
 		kKorean,
 		kItalian,
+		kGerman,
 	};
 
 	// What a piece of text looks like, counted over its letters and words.

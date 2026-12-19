@@ -59,6 +59,9 @@ namespace
 		if (language == L"ITALIAN") {
 			return Lang::kItalian;
 		}
+		if (language == L"GERMAN") {
+			return Lang::kGerman;
+		}
 		return std::nullopt;
 	}
 

@@ -527,7 +527,7 @@ namespace mcmat::text
 			break;
 		}
 
-		const auto model = a_target == Lang::kSpanish ? "en-es"sv : italian ? "en-it"sv : "en-pt"sv;
+		const auto model = a_target == Lang::kSpanish ? "en-es"sv : italian ? "en-it"sv : a_target == Lang::kGerman ? "en-de"sv : "en-pt"sv;
 		if (t.englishHits > 0) {
 			return model;
 		}
@@ -540,7 +540,7 @@ namespace mcmat::text
 	namespace
 	{
 		constexpr Lang kAll[] = { Lang::kPortugueseBR, Lang::kRussian, Lang::kJapanese, Lang::kChinese,
-			                      Lang::kEnglish, Lang::kSpanish, Lang::kKorean, Lang::kItalian };
+			                      Lang::kEnglish, Lang::kSpanish, Lang::kKorean, Lang::kItalian, Lang::kGerman };
 
 		std::string_view ModelCode(Lang a_lang)
 		{
@@ -559,6 +559,8 @@ namespace mcmat::text
 				return "ko"sv;
 			case Lang::kItalian:
 				return "it"sv;
+			case Lang::kGerman:
+				return "de"sv;
 			default:
 				return "pt"sv;
 			}
@@ -930,6 +932,7 @@ namespace mcmat::text
 		static constexpr std::string_view es[] = { "(Traducción)", "Traducción", "(en inglés)", "(En inglés)", "En inglés", "en inglés" };
 		static constexpr std::string_view ko[] = { "(번역)", "번역", "(영어)", "（영어）" };
 		static constexpr std::string_view it[] = { "(Traduzione)", "Traduzione", "(in inglese)", "(In inglese)", "In inglese", "in inglese" };
+			static constexpr std::string_view de[] = { "(Übersetzung)", "Übersetzung", "(auf Englisch)", "(Auf Englisch)", "Auf Englisch", "auf Englisch" };
 		switch (a_target) {
 		case Lang::kSpanish:
 			tails = es;
@@ -939,6 +942,9 @@ namespace mcmat::text
 			break;
 		case Lang::kItalian:
 			tails = it;
+			break;
+		case Lang::kGerman:
+			tails = de;
 			break;
 		case Lang::kPortugueseBR:
 			tails = pt;
