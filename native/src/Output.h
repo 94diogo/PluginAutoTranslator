@@ -13,7 +13,7 @@ namespace pat::output
 {
 	// Version of the text rules and the translation settings. A change here makes every plugin
 	// translate again (cache and state are per version).
-	inline constexpr int kRules = 2;
+	inline constexpr int kRules = 3;
 
 	struct Entry
 	{

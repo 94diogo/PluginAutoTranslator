@@ -24,6 +24,7 @@ namespace pat::worker
 		{
 			switch (a_lang) {
 			case mcmat::text::Lang::kEnglish: return "Translating plugins...";
+			case mcmat::text::Lang::kChinese: return "Translating plugins...";
 			case mcmat::text::Lang::kSpanish: return "Traduciendo plugins...";
 			case mcmat::text::Lang::kItalian: return "Traduzione dei plugin...";
 				case mcmat::text::Lang::kGerman: return "Plugins werden übersetzt...";
@@ -35,6 +36,7 @@ namespace pat::worker
 		{
 			switch (a_lang) {
 			case mcmat::text::Lang::kEnglish: return "Plugins translated. Restart the game.";
+			case mcmat::text::Lang::kChinese: return "Plugins translated. Restart the game.";
 			case mcmat::text::Lang::kSpanish: return "Plugins traducidos. Reinicia el juego.";
 			case mcmat::text::Lang::kItalian: return "Plugin tradotti. Riavvia il gioco.";
 				case mcmat::text::Lang::kGerman: return "Plugins übersetzt. Starte das Spiel neu.";
@@ -48,6 +50,7 @@ namespace pat::worker
 			{
 				switch (a_lang) {
 				case mcmat::text::Lang::kEnglish: return "No plugin needed translation.";
+			case mcmat::text::Lang::kChinese: return "No plugin needed translation.";
 				case mcmat::text::Lang::kSpanish: return "Ningún plugin necesitaba traducción.";
 				case mcmat::text::Lang::kItalian: return "Nessun plugin aveva bisogno di traduzione.";
 					case mcmat::text::Lang::kGerman: return "Kein Plugin musste übersetzt werden.";

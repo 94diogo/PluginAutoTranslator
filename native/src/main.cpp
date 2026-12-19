@@ -48,7 +48,7 @@ namespace
 		if (language == L"PTBR" || language == L"PORTUGUESE") {
 			return Lang::kPortugueseBR;
 		}
-		// Russian, Japanese, Chinese and Korean are left out for now: the game's book and note
+		// Russian, Japanese and Korean are left out for now: the game's book and note
 		// font has no glyphs for them, so their texts show as empty boxes (tested in game).
 		if (language == L"ENGLISH") {
 			return Lang::kEnglish;
@@ -58,6 +58,9 @@ namespace
 		}
 		if (language == L"ITALIAN") {
 			return Lang::kItalian;
+		}
+		if (language == L"CHINESE") {
+			return Lang::kChinese;
 		}
 		if (language == L"GERMAN") {
 			return Lang::kGerman;
