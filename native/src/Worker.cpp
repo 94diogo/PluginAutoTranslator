@@ -182,7 +182,10 @@ namespace pat::worker
 							incomplete = true;  // not cached: an empty answer here would stay empty for good
 							continue;
 						}
-						cache[missing[i]] = answers[i];
+						// An empty answer is not cached: a later run (a model installed since) tries that text again.
+						if (!answers[i].empty()) {
+							cache[missing[i]] = answers[i];
+						}
 					}
 					output::SaveCache(info.name, cache);
 				}
@@ -194,13 +197,16 @@ namespace pat::worker
 						entries.push_back({ field.formId, field.type, pt });
 					}
 				}
-				if (entries.empty()) {
-					output::RemoveEntries(info.name);
-				} else if (!output::WriteEntries(info.name, entries)) {
-					spdlog::error("cannot write the DSD file for {}", info.name);
-					continue;
+				// An incomplete plugin keeps the file it already has: a missing model must not erase earlier translations.
+				if (!incomplete) {
+					if (entries.empty()) {
+						output::RemoveEntries(info.name);
+					} else if (!output::WriteEntries(info.name, entries)) {
+						spdlog::error("cannot write the DSD file for {}", info.name);
+						continue;
+					}
+					wrote = wrote || !entries.empty();
 				}
-				wrote = wrote || !entries.empty();
 				if (incomplete) {
 					states.erase(info.name);  // not marked done: the plugin is looked at again next time
 				} else {

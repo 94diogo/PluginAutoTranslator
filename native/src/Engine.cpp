@@ -84,7 +84,7 @@ namespace mcmat::engine
 				{ "en-zh", 43849787 }, { "ru-en", 31561787 }, { "zh-en", 59504955 },
 				{ "en-es", 31561787 }, { "en-ko", 59504955 }, { "ko-en", 59504955 },
 				{ "en-it", 31561787 }, { "ja-en", 59504955 }, { "es-en", 31561787 }, { "pt-en", 31561787 },
-				{ "it-en", 31561787 },
+				{ "it-en", 31561787 }, { "en-de", 31561787 },
 			};
 			for (const auto& [name, size] : sizes) {
 				if (name == a_name) {
