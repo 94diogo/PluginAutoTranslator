@@ -1,0 +1,89 @@
+[font=Trebuchet MS]
+[center][img]https://raw.githubusercontent.com/94diogo/PluginAutoTranslator/main/docs/images/titulo_pat.png[/img]
+[i]The mod files, in the language you play in.[/i][/center]
+
+[line]
+
+Half of a modded game is written in English: item names, spells, perks, quest text, descriptions and messages inside the plugin files. This mod reads the plugins of your load order and translates that text for you. No setup, no internet, no account.
+
+[size=4][color=#e0b050][b]What it does[/b][/color][/size]
+[list]
+[*]Reads the active ESP and ESM plugins of your load order (except the ones listed below) and finds the text in them: names, descriptions, quest and message text.
+[*]Works by itself. There is no menu: you download the file of your language, install it and play.
+[*]Does not change any plugin file. The translations go through Dynamic String Distributor, so your mods stay as their authors made them. Remove the mod and delete the PAT_*.json files it wrote in [font=Courier New]Data\SKSE\Plugins\DynamicStringDistributor\[/font] (one folder per plugin); then the text is back to the original.
+[*]Translates once and keeps the result. New and updated plugins are picked up the next time you play.
+[*]Runs fully offline, on your own PC.
+[/list]
+
+[size=4][color=#e0b050][b]What it does not translate[/b][/color][/size]
+[list]
+[*]Dialogue. It will be a separate mod, planned for later.
+[*]Menus. The [url=https://www.nexusmods.com/skyrimspecialedition/mods/203404]MCM Auto Translator[/url] does that part.
+[*]Scripts, names of files, and the text the game uses to find things.
+[*]The plugins that come with the game and Creation Club (Skyrim.esm, Update.esm, Dawnguard.esm, HearthFires.esm, Dragonborn.esm, and the ccXXX files).
+[*]Plugins whose text is kept in string tables (localized plugins) and light plugins (ESL). They are skipped in this version.
+[*]Text that is already in the language you play in is kept as it is.
+[/list]
+
+[size=4][color=#e0b050][b]Installation[/b][/color][/size]
+[list]
+[*]Download the file of the language you play in (one file per language). Do not install more than one.
+[*]Install it with your mod manager, like any other mod, and keep it enabled.
+[*]Start the game. The first run translates your plugins; restart the game once when the translated text is ready.
+[/list]
+
+[size=4][color=#e0b050][b]How it works[/b][/color][/size]
+The first time you start the game with the mod, the DLL reads your plugins and translates the text in the background, at low priority, so it does not slow down the game. The translated text appears after the game restarts once, because Dynamic String Distributor reads its files when the game loads.
+
+After that there is nothing to wait for: the translations are kept, and only new or updated plugins are read again.
+
+[size=4][color=#e0b050][b]Requirements[/b][/color][/size]
+[list]
+[*][url=https://skse.silverlock.org/]SKSE64[/url]
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/32444]Address Library for SKSE Plugins[/url]
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/107676]Dynamic String Distributor[/url] (required: the mod gives it the translations)
+[/list]
+
+[size=4][color=#e0b050][b]Recommended[/b][/color][/size]
+[list]
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/203404]MCM Auto Translator[/url]: translates the menus, the part this mod leaves out.
+[/list]
+
+[size=4][color=#e0b050][b]Good to know[/b][/color][/size]
+[list]
+[*]It is a machine translation. It is good for understanding a text, not perfect. Some lines will read odd.
+[*]A text that the mod can't read safely is left in its original language. Better the English than a broken line.
+[*]Plugin names and game names (Falmer, Dremora, Forsworn...) are kept as they are, so you can still find them.
+[*]Skyrim Special Edition and Anniversary Edition. Not VR. Tested on Anniversary Edition 1.6.1170.
+[*]Plugin names in the load order stay as they are.
+[/list]
+
+[size=4][color=#e0b050][b]Languages[/b][/color][/size]
+[list]
+[*]Available now: Portuguese (Brazil), English, Spanish, Italian and German.
+[*]In development: Russian, Japanese, Chinese and Korean. Their letters do not show in the game's books and notes yet (the handwritten font has no glyphs for them), so they are left out of this release. They are planned for future updates.
+[*]Each language is a separate download. Choose the one you play in.
+[*]Each download translates the text of your plugins into its own language, whatever language the plugin is written in (English, Spanish, Italian, German, Russian, Japanese, Chinese or Korean). Text already in that language is kept as it is.
+[*]If you want to help with one of these languages, send me a message through my Nexus inbox.
+[/list]
+
+[size=4][color=#e0b050][b]AI disclosure[/b][/color][/size]
+[size=2][color=#8a8f99]The SKSE plugin and the texts were written with an AI assistant (Claude), directed and tested in game by the author. The translations themselves are made on your PC by the offline engine.[/color][/size]
+
+[line]
+
+[center][size=4][color=#e0b050][b]Other mods I made[/b][/color][/size]
+[url=https://www.nexusmods.com/skyrimspecialedition/mods/200247][img]https://raw.githubusercontent.com/94diogo/MCMAutoTranslator/main/docs/images/outro_fae.gif[/img][/url]  [url=https://www.nexusmods.com/skyrimspecialedition/mods/201843][img]https://raw.githubusercontent.com/94diogo/MCMAutoTranslator/main/docs/images/outro_fai.gif[/img][/url]  [url=https://www.nexusmods.com/skyrimspecialedition/mods/203404][img]https://raw.githubusercontent.com/94diogo/MCMAutoTranslator/main/docs/images/outro_mat.gif[/img][/url]
+
+[url=https://www.paypal.com/donate?token=dcAXbmIF-95MwPJnKVaeSSdzAhFgza6NsdlOncr_4BDYRkqIYs9HBvU0vWNfPQB0QsYjSojLKQPeKNbG&local.x=US][img]https://www.paypalobjects.com/webstatic/mktg/Logo/pp-logo-100px.png[/img][/url]
+[size=3][color=#f3e2b8][i]If the game finally speaks your language, you can leave a few septims for the scribe with the PayPal logo above or the [b]Donate[/b] button at the top of this page.[/i][/color][/size]
+[size=2][color=#8a8f99]Always optional. Everything in the mod stays free.[/color][/size][/center]
+
+[size=4][color=#e0b050][b]Credits[/b][/color][/size]
+[list]
+[*]Translation engine and language models from Mozilla's [url=https://github.com/mozilla/translations]Firefox Translations[/url] project (Mozilla Public License 2.0).
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/107676]Dynamic String Distributor[/url], by its author.
+[*][url=https://github.com/alandtse/CommonLibSSE-NG]CommonLibSSE-NG[/url].
+[/list]
+
+[size=2]Source code: [url=https://github.com/94diogo/PluginAutoTranslator]GitHub[/url][/size][/font]
