@@ -67,7 +67,7 @@ namespace
 			return Lang::kChinese;
 		}
 		if (language == L"GERMAN") {
-		return Lang::kGerman;
+			return Lang::kGerman;
 		}
 		if (language == L"RUSSIAN") {
 			return Lang::kRussian;
