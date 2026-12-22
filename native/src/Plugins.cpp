@@ -91,6 +91,8 @@ namespace pat::plugins
 			std::size_t          size = 0;
 			std::uint32_t        ownIndex = 0;
 			std::vector<Field>*  out = nullptr;
+			std::string          ownName;                          // this plugin's file name
+			const std::vector<std::string>* masters = nullptr;     // its master list: index = FormID high byte
 			bool                 ok = true;
 			int                  depth = 0;
 
@@ -127,9 +129,20 @@ namespace pat::plugins
 			{
 				const std::uint32_t flags = U32(data + a_at + 8);
 				const std::uint32_t formId = U32(data + a_at + 12);
-				// Only the records this plugin defines: the high byte is its own index.
-				if (formId >> 24 != ownIndex) {
-					return;
+				// The high byte is the index of the plugin that defines the record: this one, or a master it overrides.
+				// An override is keyed by the master, as DSD expects ("00019FEA|Skyrim.esm"), with the master's local id.
+				const std::uint32_t index = formId >> 24;
+				std::string         origin = ownName;
+				std::uint32_t       localId = formId;
+				if (index != ownIndex) {
+					if (index >= ownIndex || !masters || index >= masters->size()) {
+						return;  // not a record of this plugin or of one of its masters
+					}
+					origin = (*masters)[index];
+					if (origin.empty()) {
+						return;  // an empty master name would give a key with no plugin
+					}
+					localId = formId & 0x00FFFFFFu;
 				}
 				const std::uint8_t* body = data + a_at + 24;
 				std::string         inflated;
@@ -143,7 +156,7 @@ namespace pat::plugins
 				std::size_t       p = 0;
 				std::size_t       overrideSize = 0;
 				char              hex[9];
-				std::snprintf(hex, sizeof(hex), "%08X", formId);
+				std::snprintf(hex, sizeof(hex), "%08X", localId);
 				while (p + 6 <= n) {
 					const std::string sub = Tag(body + p);
 					std::size_t       len = U16(body + p + 4);
@@ -163,7 +176,7 @@ namespace pat::plugins
 					if (sub == "FULL" || sub == "DESC") {
 						const std::string text = DecodeText(body + p + head, len);
 						if (!text.empty()) {
-							out->push_back({ hex, a_type + " " + sub, text });
+							out->push_back({ hex, origin, a_type + " " + sub, text });
 						}
 					}
 					p += head + len;
@@ -258,6 +271,8 @@ namespace pat::plugins
 		w.data = reinterpret_cast<const std::uint8_t*>(file.data());
 		w.size = file.size();
 		w.ownIndex = ownIndex;
+		w.ownName = a_info.name;
+		w.masters = &header.masters;
 		w.out = &a_out;
 		// The TES4 record first, then the groups and records after it.
 		w.Records(24 + tesSize, file.size());

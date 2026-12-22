@@ -19,10 +19,11 @@ namespace pat::plugins
 		bool                  light = false;      // ESL: FormIDs are compact, not read in this version
 	};
 
-	// One translatable text of a plugin's own record.
+	// One translatable text of a record the plugin defines or overrides.
 	struct Field
 	{
-		std::string formId;  // 8 hex digits as the plugin writes them, e.g. "051424BD"
+		std::string formId;  // 8 hex digits as the DSD key needs them: "051424BD" (own record) or "00019FEA" (override)
+		std::string origin;  // plugin that defines the record: the plugin itself, or the master it overrides (Skyrim.esm)
 		std::string type;    // "BOOK DESC", "ARMO FULL", ...
 		std::string text;    // UTF-8
 	};
@@ -33,7 +34,7 @@ namespace pat::plugins
 	// Header only: size, time, masters, flags.
 	[[nodiscard]] bool ReadInfo(const std::filesystem::path& a_path, Info& a_out);
 
-	// Every FULL/DESC text of the records the plugin itself defines (not overrides).
+	// Every FULL/DESC text of the records the plugin defines or overrides (an override has its master as origin).
 	// Returns false when the file cannot be read or is malformed.
 	[[nodiscard]] bool ReadTexts(const Info& a_info, std::vector<Field>& a_out);
 

@@ -6,7 +6,7 @@
 
 namespace
 {
-	constexpr auto kVersion = "1.0.0"sv;
+	constexpr auto kVersion = "1.2.0"sv;
 
 	void InitLog()
 	{
@@ -48,8 +48,12 @@ namespace
 		if (language == L"PTBR" || language == L"PORTUGUESE") {
 			return Lang::kPortugueseBR;
 		}
-		// Russian, Japanese and Korean are left out for now: the game's book and note
-		// font has no glyphs for them, so their texts show as empty boxes (tested in game).
+		if (language == L"JAPANESE") {
+			return Lang::kJapanese;
+		}
+		if (language == L"KOREAN") {
+			return Lang::kKorean;
+		}
 		if (language == L"ENGLISH") {
 			return Lang::kEnglish;
 		}
@@ -63,7 +67,13 @@ namespace
 			return Lang::kChinese;
 		}
 		if (language == L"GERMAN") {
-			return Lang::kGerman;
+		return Lang::kGerman;
+		}
+		if (language == L"RUSSIAN") {
+			return Lang::kRussian;
+		}
+		if (language == L"FRENCH") {
+			return Lang::kFrench;
 		}
 		return std::nullopt;
 	}
