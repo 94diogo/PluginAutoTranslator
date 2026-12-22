@@ -232,39 +232,39 @@ namespace pat::output
 
 	bool WriteEntries(const std::string& a_plugin, const std::vector<Entry>& a_entries)
 	{
-	std::map<std::string, std::vector<const Entry*>> byOrigin;
-	for (const auto& e : a_entries) {
-	if (!e.origin.empty()) {  // an empty origin would write to the DSD root
-		byOrigin[e.origin].push_back(&e);
-	}
-	}
-	std::vector<std::filesystem::path> written;
-	bool ok = true;
-	for (const auto& [origin, list] : byOrigin) {
-		std::string json = "[\n";
-		for (std::size_t i = 0; i < list.size(); ++i) {
-			const auto& e = *list[i];
-			json += "  {\n    \"form_id\": " + JsonString(e.formId + "|" + origin) +
-			        ",\n    \"type\": " + JsonString(e.type) + ",\n    \"string\": " + JsonString(e.text) + "\n  }";
-			json += i + 1 < list.size() ? ",\n" : "\n";
+		std::map<std::string, std::vector<const Entry*>> byOrigin;
+		for (const auto& e : a_entries) {
+			if (!e.origin.empty()) {  // an empty origin would write to the DSD root
+				byOrigin[e.origin].push_back(&e);
+			}
 		}
-		json += "]\n";
-		const auto path = g_dsdDir / origin / ("PAT_" + a_plugin + ".json");
-		if (WriteAtomic(path, json)) {
-			written.push_back(path);
-		} else {
-			ok = false;
+		std::vector<std::filesystem::path> written;
+		bool ok = true;
+		for (const auto& [origin, list] : byOrigin) {
+			std::string json = "[\n";
+			for (std::size_t i = 0; i < list.size(); ++i) {
+				const auto& e = *list[i];
+				json += "  {\n    \"form_id\": " + JsonString(e.formId + "|" + origin) +
+				        ",\n    \"type\": " + JsonString(e.type) + ",\n    \"string\": " + JsonString(e.text) + "\n  }";
+				json += i + 1 < list.size() ? ",\n" : "\n";
+			}
+			json += "]\n";
+			const auto path = g_dsdDir / origin / ("PAT_" + a_plugin + ".json");
+			if (WriteAtomic(path, json)) {
+				written.push_back(path);
+			} else {
+				ok = false;
+			}
 		}
-	}
-	// An override that is gone must not keep its file: removed only after the new files are written.
-	if (ok) {
-		RemoveStale(a_plugin, written);
-	}
-	return ok;
+		// An override that is gone must not keep its file: removed only after the new files are written.
+		if (ok) {
+			RemoveStale(a_plugin, written);
+		}
+		return ok;
 	}
 
 	void RemoveEntries(const std::string& a_plugin)
 	{
-	RemoveStale(a_plugin, {});
+		RemoveStale(a_plugin, {});
 	}
 }

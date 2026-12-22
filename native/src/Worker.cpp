@@ -1,4 +1,4 @@
-#include "PCH.h"
+﻿#include "PCH.h"
 
 #include "Worker.h"
 
@@ -29,7 +29,7 @@ namespace pat::worker
 			case mcmat::text::Lang::kSpanish: return "Traduciendo plugins...";
 			case mcmat::text::Lang::kItalian: return "Traduzione dei plugin...";
 			case mcmat::text::Lang::kFrench: return "Traduction des plugins...";
-				case mcmat::text::Lang::kGerman: return "Plugins werden übersetzt...";
+			case mcmat::text::Lang::kGerman: return "Plugins werden übersetzt...";
 			case mcmat::text::Lang::kJapanese: return "プラグインを翻訳中...";
 			case mcmat::text::Lang::kKorean: return "플러그인 번역 중...";
 			default: return "Traduzindo plugins...";
@@ -45,30 +45,30 @@ namespace pat::worker
 			case mcmat::text::Lang::kSpanish: return "Plugins traducidos. Reinicia el juego.";
 			case mcmat::text::Lang::kItalian: return "Plugin tradotti. Riavvia il gioco.";
 			case mcmat::text::Lang::kFrench: return "Plugins traduits. Redémarrez le jeu.";
-				case mcmat::text::Lang::kGerman: return "Plugins übersetzt. Starte das Spiel neu.";
+			case mcmat::text::Lang::kGerman: return "Plugins übersetzt. Starte das Spiel neu.";
 			case mcmat::text::Lang::kJapanese: return "プラグインの翻訳が完了しました。ゲームを再起動してください。";
 			case mcmat::text::Lang::kKorean: return "플러그인 번역 완료. 게임을 다시 시작하세요.";
 			default: return "Plugins traduzidos. Reinicie o jogo.";
 			}
 		}
 
-			// Shown when the run finished but no text needed a translation (only English plugins, or
-			// only plugins whose model is not installed).
-			std::string NothingNotice(mcmat::text::Lang a_lang)
-			{
-				switch (a_lang) {
-				case mcmat::text::Lang::kEnglish: return "No plugin needed translation.";
+		// Shown when the run finished but no text needed a translation (only English plugins, or
+		// only plugins whose model is not installed).
+		std::string NothingNotice(mcmat::text::Lang a_lang)
+		{
+			switch (a_lang) {
+			case mcmat::text::Lang::kEnglish: return "No plugin needed translation.";
 			case mcmat::text::Lang::kChinese: return "No plugin needed translation.";
 			case mcmat::text::Lang::kRussian: return "Ни одному плагину не требовался перевод.";
-				case mcmat::text::Lang::kSpanish: return "Ningún plugin necesitaba traducción.";
-				case mcmat::text::Lang::kItalian: return "Nessun plugin aveva bisogno di traduzione.";
-				case mcmat::text::Lang::kFrench: return "Aucun plugin n'avait besoin de traduction.";
-					case mcmat::text::Lang::kGerman: return "Kein Plugin musste übersetzt werden.";
-				case mcmat::text::Lang::kJapanese: return "翻訳が必要なプラグインはありませんでした。";
-				case mcmat::text::Lang::kKorean: return "번역이 필요한 플러그인이 없습니다.";
-				default: return "Nenhum plugin precisou de tradução.";
-				}
+			case mcmat::text::Lang::kSpanish: return "Ningún plugin necesitaba traducción.";
+			case mcmat::text::Lang::kItalian: return "Nessun plugin aveva bisogno di traduzione.";
+			case mcmat::text::Lang::kFrench: return "Aucun plugin n'avait besoin de traduction.";
+			case mcmat::text::Lang::kGerman: return "Kein Plugin musste übersetzt werden.";
+			case mcmat::text::Lang::kJapanese: return "翻訳が必要なプラグインはありませんでした。";
+			case mcmat::text::Lang::kKorean: return "번역이 필요한 플러그인이 없습니다.";
+			default: return "Nenhum plugin precisou de tradução.";
 			}
+		}
 
 
 		// The HUD only shows messages while a game is loaded. The worker starts on the main menu, so a

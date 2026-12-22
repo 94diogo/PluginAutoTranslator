@@ -44,7 +44,7 @@ namespace mcmat::text
 		int ptMarks = 0;         // ã õ ç ê â ô
 		int esMarks = 0;         // ñ ¿ ¡
 		int itMarks = 0;         // è ì ò ù
-		int frMarks = 0;        // ë î û œ ÿ: French letters the others do not write
+		int frMarks = 0;         // ë î û œ ÿ: French letters the others do not write
 		int kanaOnly = 0;        // kana without the marks Chinese uses too (・ ー)
 		int zhMarks = 0;         // simplified characters Japanese does not write (这 们 设 开)
 		int tradMarks = 0;       // traditional Chinese forms (這 們 說): no model for them

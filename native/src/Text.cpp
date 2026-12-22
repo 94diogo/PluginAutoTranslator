@@ -589,7 +589,7 @@ namespace mcmat::text
 			case Lang::kItalian:
 				return "it"sv;
 			case Lang::kGerman:
-			return "de"sv;
+				return "de"sv;
 			case Lang::kFrench:
 				return "fr"sv;
 			default:
@@ -636,16 +636,16 @@ namespace mcmat::text
 			// A clear win only: two signs more than the next language.
 			const auto wins = [](int a_win, int a_other1, int a_other2, int a_other3) { return a_win >= std::max({ a_other1, a_other2, a_other3 }) + 2; };
 			if (wins(pt, es, it, fr)) {
-			return Lang::kPortugueseBR;
+				return Lang::kPortugueseBR;
 			}
 			if (wins(es, pt, it, fr)) {
-			return Lang::kSpanish;
+				return Lang::kSpanish;
 			}
 			if (wins(it, pt, es, fr)) {
-			return Lang::kItalian;
+				return Lang::kItalian;
 			}
 			if (wins(fr, pt, es, it)) {
-			return Lang::kFrench;
+				return Lang::kFrench;
 			}
 			return std::nullopt;
 		}
@@ -968,7 +968,7 @@ namespace mcmat::text
 		static constexpr std::string_view ko[] = { "(번역)", "번역", "(영어)", "（영어）" };
 		static constexpr std::string_view it[] = { "(Traduzione)", "Traduzione", "(in inglese)", "(In inglese)", "In inglese", "in inglese" };
 		static constexpr std::string_view fr[] = { "(Traduction)", "Traduction", "(en anglais)", "(En anglais)", "En anglais", "en anglais" };
-			static constexpr std::string_view de[] = { "(Übersetzung)", "Übersetzung", "(auf Englisch)", "(Auf Englisch)", "Auf Englisch", "auf Englisch" };
+		static constexpr std::string_view de[] = { "(Übersetzung)", "Übersetzung", "(auf Englisch)", "(Auf Englisch)", "Auf Englisch", "auf Englisch" };
 		switch (a_target) {
 		case Lang::kSpanish:
 			tails = es;
@@ -980,8 +980,8 @@ namespace mcmat::text
 			tails = it;
 			break;
 		case Lang::kGerman:
-		tails = de;
-		break;
+			tails = de;
+			break;
 		case Lang::kFrench:
 			tails = fr;
 			break;
