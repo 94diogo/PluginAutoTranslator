@@ -32,6 +32,7 @@ namespace pat::worker
 			case mcmat::text::Lang::kGerman: return "Plugins werden übersetzt...";
 			case mcmat::text::Lang::kJapanese: return "プラグインを翻訳中...";
 			case mcmat::text::Lang::kKorean: return "플러그인 번역 중...";
+			case mcmat::text::Lang::kPolish: return "Tlumaczenie pluginow...";  // ASCII: the HUD font has no Polish letters
 			default: return "Traduzindo plugins...";
 			}
 		}
@@ -48,6 +49,7 @@ namespace pat::worker
 			case mcmat::text::Lang::kGerman: return "Plugins übersetzt. Starte das Spiel neu.";
 			case mcmat::text::Lang::kJapanese: return "プラグインの翻訳が完了しました。ゲームを再起動してください。";
 			case mcmat::text::Lang::kKorean: return "플러그인 번역 완료. 게임을 다시 시작하세요.";
+			case mcmat::text::Lang::kPolish: return "Pluginy przetlumaczone. Uruchom gre ponownie.";  // ASCII: the HUD font has no Polish letters
 			default: return "Plugins traduzidos. Reinicie o jogo.";
 			}
 		}
@@ -66,6 +68,7 @@ namespace pat::worker
 			case mcmat::text::Lang::kGerman: return "Kein Plugin musste übersetzt werden.";
 			case mcmat::text::Lang::kJapanese: return "翻訳が必要なプラグインはありませんでした。";
 			case mcmat::text::Lang::kKorean: return "번역이 필요한 플러그인이 없습니다.";
+			case mcmat::text::Lang::kPolish: return "Zaden plugin nie wymagal tlumaczenia.";  // ASCII: the HUD font has no Polish letters
 			default: return "Nenhum plugin precisou de tradução.";
 			}
 		}

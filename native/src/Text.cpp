@@ -1,6 +1,7 @@
 #include "PCH.h"
 
 #include "Text.h"
+#include "Polish.h"
 
 #include <optional>
 #include <span>
@@ -556,7 +557,7 @@ namespace mcmat::text
 			break;
 		}
 
-		const auto model = a_target == Lang::kSpanish ? "en-es"sv : italian ? "en-it"sv : a_target == Lang::kGerman ? "en-de"sv : french ? "en-fr"sv : "en-pt"sv;
+		const auto model = a_target == Lang::kSpanish ? "en-es"sv : italian ? "en-it"sv : a_target == Lang::kGerman ? "en-de"sv : french ? "en-fr"sv : a_target == Lang::kPolish ? "en-pl"sv : "en-pt"sv;
 		if (t.englishHits > 0) {
 			return model;
 		}
@@ -569,7 +570,7 @@ namespace mcmat::text
 	namespace
 	{
 		constexpr Lang kAll[] = { Lang::kPortugueseBR, Lang::kRussian, Lang::kJapanese, Lang::kChinese,
-			Lang::kEnglish, Lang::kSpanish, Lang::kKorean, Lang::kItalian, Lang::kGerman, Lang::kFrench };
+			Lang::kEnglish, Lang::kSpanish, Lang::kKorean, Lang::kItalian, Lang::kGerman, Lang::kFrench, Lang::kPolish };
 
 		std::string_view ModelCode(Lang a_lang)
 		{
@@ -592,6 +593,8 @@ namespace mcmat::text
 				return "de"sv;
 			case Lang::kFrench:
 				return "fr"sv;
+			case Lang::kPolish:
+				return "pl"sv;
 			default:
 				return "pt"sv;
 			}
@@ -605,7 +608,7 @@ namespace mcmat::text
 				std::unordered_map<int, std::string> out;
 				for (const auto src : kAll) {
 					for (const auto trg : kAll) {
-						if (src == trg || src == Lang::kEnglish) {
+						if (src == trg || src == Lang::kEnglish || src == Lang::kPolish) {
 							continue;
 						}
 						std::string route = std::format("{}-en", ModelCode(src));
@@ -721,6 +724,10 @@ namespace mcmat::text
 
 	std::string_view PickModel(std::string_view a_text, Lang a_target, const Tally& a_context)
 	{
+		// Polish text (any target) is left alone: there is no Polish source model, and a Polish target keeps its own text.
+		if (polish::IsPolish(a_text)) {
+			return {};
+		}
 		if (const auto model = PickFromEnglish(a_text, a_target, a_context); !model.empty()) {
 			return model;
 		}
@@ -969,7 +976,11 @@ namespace mcmat::text
 		static constexpr std::string_view it[] = { "(Traduzione)", "Traduzione", "(in inglese)", "(In inglese)", "In inglese", "in inglese" };
 		static constexpr std::string_view fr[] = { "(Traduction)", "Traduction", "(en anglais)", "(En anglais)", "En anglais", "en anglais" };
 		static constexpr std::string_view de[] = { "(Übersetzung)", "Übersetzung", "(auf Englisch)", "(Auf Englisch)", "Auf Englisch", "auf Englisch" };
+		static constexpr std::string_view pl[] = { "(Tłumaczenie)", "Tłumaczenie", "(po angielsku)", "(Po angielsku)", "Po angielsku", "po angielsku" };
 		switch (a_target) {
+		case Lang::kPolish:
+			tails = pl;
+			break;
 		case Lang::kSpanish:
 			tails = es;
 			break;
@@ -1012,6 +1023,70 @@ namespace mcmat::text
 			}
 		}
 		return a_text;
+	}
+
+	std::string PolishSafeEnglish(std::string_view a_english)
+	{
+		static const std::pair<std::string_view, std::string_view> swaps[] = {
+			{ "disabled", "turned off" }, { "disable", "turn off" }, { "enabled", "turned on" }, { "enable", "turn on" },
+			{ "followers", "companions" }, { "follower", "companion" },
+		};
+		const auto has = [](char a_ch, std::string_view a_set) { return a_ch != '\0' && a_set.find(a_ch) != std::string_view::npos; };
+		std::string out;
+		out.reserve(a_english.size());
+		int         braces = 0;  // {tokens} and $-keys are never touched (1.6.1)
+		std::size_t i = 0;
+		while (i < a_english.size()) {
+			const auto c = static_cast<unsigned char>(a_english[i]);
+			if (c == '{') {
+				++braces;
+			} else if (c == '}' && braces > 0) {
+				--braces;
+			}
+			if (braces > 0 || !std::isalpha(c)) {
+				out += static_cast<char>(c);
+				++i;
+				continue;
+			}
+			std::size_t end = i;
+			while (end < a_english.size() && std::isalpha(static_cast<unsigned char>(a_english[end]))) {
+				++end;
+			}
+			const std::string word(a_english.substr(i, end - i));
+			const std::string lower = LowerAscii(word);
+			const char        before = i == 0 ? '\0' : a_english[i - 1];
+			const char        after = end < a_english.size() ? a_english[end] : '\0';
+			const char        afterNext = end + 1 < a_english.size() ? a_english[end + 1] : '\0';
+			// Part of a token ("$Enabled", "enabled_mods.txt", "Requires Follower.esp") or a name
+			// ("Nether's Follower Framework"): left as it is.
+			bool keep = has(before, "$%_.\\") || std::isalnum(static_cast<unsigned char>(before)) || has(after, "_") ||
+			            std::isalnum(static_cast<unsigned char>(after)) || (after == '.' && std::isalpha(static_cast<unsigned char>(afterNext)));
+			bool swapped = false;
+			for (const auto& [from, to] : swaps) {
+				if (!keep && lower == from) {
+					if (after == ' ' && std::isupper(static_cast<unsigned char>(afterNext)) && from.starts_with("follower")) {
+						keep = true;
+						break;
+					}
+					std::string repl(to);
+					if (word.size() > 1 && std::ranges::all_of(word, [](char ch) { return std::isupper(static_cast<unsigned char>(ch)); })) {
+						for (auto& ch : repl) {
+							ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+						}
+					} else if (std::isupper(static_cast<unsigned char>(word[0]))) {
+						repl[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(repl[0])));
+					}
+					out += repl;
+					swapped = true;
+					break;
+				}
+			}
+			if (!swapped) {
+				out += word;
+			}
+			i = end;
+		}
+		return out;
 	}
 
 	std::string Narrow(std::wstring_view a_wide)

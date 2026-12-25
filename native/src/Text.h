@@ -19,6 +19,7 @@ namespace mcmat::text
 		kItalian,
 		kGerman,
 		kFrench,
+		kPolish,  // target only: Polish text is never translated (no Polish source model)
 	};
 
 	// What a piece of text looks like, counted over its letters and words.
@@ -85,6 +86,9 @@ namespace mcmat::text
 	[[nodiscard]] std::string GameTermsPt(std::string_view a_source, std::string a_text);
 	// Cuts the "translation" / "in English" the model sticks to a label it cannot read.
 	[[nodiscard]] std::string StripModelNoise(std::string_view a_source, std::string a_text, Lang a_target);
+	// Polish only: English words the Polish model turns into the wrong thing ("Disabled" came back
+	// as "disabled people"), swapped for plain words before the model reads them.
+	[[nodiscard]] std::string PolishSafeEnglish(std::string_view a_english);
 
 	[[nodiscard]] std::string  Narrow(std::wstring_view a_wide);
 	[[nodiscard]] std::wstring Widen(std::string_view a_utf8);

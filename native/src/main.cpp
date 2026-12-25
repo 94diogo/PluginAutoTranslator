@@ -1,5 +1,6 @@
 #include "PCH.h"
 
+#include "Polish.h"
 #include "Worker.h"
 
 #include <spdlog/sinks/basic_file_sink.h>
@@ -75,6 +76,9 @@ namespace
 		if (language == L"FRENCH") {
 			return Lang::kFrench;
 		}
+		if (language == L"POLISH") {
+			return Lang::kPolish;
+		}
 		return std::nullopt;
 	}
 
@@ -91,6 +95,10 @@ namespace
 			return;
 		}
 		spdlog::info("language {}", mcmat::text::Narrow(code));
+		// fastText language guard: without it Polish text is not recognized and is left to the other models.
+		if (!mcmat::polish::Init(modDir / L"lid.176.ftz")) {
+			spdlog::warn("lid.176.ftz missing or wrong size: Polish text is not recognized");
+		}
 
 		// The state and cache live in %LOCALAPPDATA% (not Documents: OneDrive locks those files).
 		// One folder per language: a player who switches packages starts clean.

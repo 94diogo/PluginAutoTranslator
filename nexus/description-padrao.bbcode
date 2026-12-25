@@ -25,6 +25,47 @@ Half of a modded game is written in English: item names, spells, perks, quest te
 [*]Text that is already in the language you play in is kept as it is.
 [/list]
 
+[size=4][color=#e0b050][b]What's new in 1.2.0[/b][/color][/size]
+[list]
+[*][b]German[/b] download added.
+[*]Plugins that change the same record are handled in load order: the last plugin wins, and the translation follows it.
+[*]Changing the Language in PluginAutoTranslator.ini translates everything again into the new language.
+[*]If a language model is missing, the translations you already have are kept, and the missing texts are tried again on the next run.
+[*][b]Japanese[/b] and [b]Korean[/b] downloads, with a CJK font for books and menus.
+[*][b]Polski[/b] download added. Text written in Polish is kept as it is, because there is no Polish source model.
+[/list]
+
+[size=4][color=#e0b050][b]Languages[/b][/color][/size]
+Download the file of the language you play in. Only one.
+[list]
+[*][b]Português (Brasil)[/b]
+[*][b]English[/b]
+[*][b]Español[/b]
+[*][b]Italiano[/b]
+[*][b]Deutsch[/b]
+[*][b]Français[/b]
+[*][b]Русский[/b]
+[*][b]日本語[/b]
+[*][b]한국어[/b]
+[*][b]简体中文 (Simplified Chinese)[/b]
+[*][b]Polski[/b]
+[/list]
+Each download translates the text of your plugins into its own language, whatever language the plugin is written in. The plugins can be written in English, Portuguese, Spanish, Italian, French, German, Russian, Japanese, Chinese or Korean. Text already in your language is kept as it is. Text written in Polish is kept as it is too, in every download, because the translation has no Polish source model.
+
+The Chinese, Japanese, Korean and Russian downloads change the font of books and notes to Futura with a CJK font, because the book font has no glyphs for these letters. They replace Data\Interface\fontconfig.txt. If you also use another mod that changes that file, such as Norden UI or BSAssets, do not overwrite it: install this package, then merge the fontlib and map lines of both files by hand, or the HUD fonts can break.
+
+[size=4][color=#e0b050][b]Languages in Development[/b][/color][/size]
+[list]
+[*][b]Bahasa Indonesia[/b]
+[*][b]Tiếng Việt[/b]
+[*][b]Íslenska[/b]
+[*][b]العربية[/b]
+[*][b]اردو[/b]
+[*][b]हिन्दी[/b]
+[*][b]मराठी[/b]
+[*][b]বাংলা[/b]
+[/list]
+
 [size=4][color=#e0b050][b]Installation[/b][/color][/size]
 [list]
 [*]Download the file of the language you play in (one file per language). Do not install more than one.
@@ -44,36 +85,24 @@ After that there is nothing to wait for: the translations are kept, and only new
 [*][url=https://www.nexusmods.com/skyrimspecialedition/mods/107676]Dynamic String Distributor[/url] (required: the mod gives it the translations)
 [/list]
 
-[size=4][color=#e0b050][b]Recommended[/b][/color][/size]
+[size=4][color=#e0b050][b]Works alongside[/b][/color][/size]
 [list]
-[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/203404]MCM Auto Translator[/url]: translates the menus, the part this mod leaves out.
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/203404]MCM Auto Translator[/url]: translates the menus. This mod translates the plugin text.
 [/list]
 
 [size=4][color=#e0b050][b]Good to know[/b][/color][/size]
 [list]
 [*]It is a machine translation. It is good for understanding a text, not perfect. Some lines will read odd.
+[*]Plugins written in Portuguese need the pt-en model, which is not in this download.
 [*]A text that the mod can't read safely is left in its original language. Better the English than a broken line.
 [*]Plugin names and game names (Falmer, Dremora, Forsworn...) are kept as they are, so you can still find them.
 [*]Skyrim Special Edition and Anniversary Edition. Not VR. Tested on Anniversary Edition 1.6.1170.
-[*]Plugin names in the load order stay as they are.
 [/list]
-
-[size=4][color=#e0b050][b]Languages[/b][/color][/size]
-[list]
-[*]Available now: Portuguese (Brazil), English, Spanish, Italian and German.
-[*]In development: Russian, Japanese, Chinese and Korean. Their letters do not show in the game's books and notes yet (the handwritten font has no glyphs for them), so they are left out of this release. They are planned for future updates.
-[*]Each language is a separate download. Choose the one you play in.
-[*]Each download translates the text of your plugins into its own language, whatever language the plugin is written in (English, Spanish, Italian, German, Russian, Japanese, Chinese or Korean). Text already in that language is kept as it is.
-[*]If you want to help with one of these languages, send me a message through my Nexus inbox.
-[/list]
-
-[size=4][color=#e0b050][b]AI disclosure[/b][/color][/size]
-[size=2][color=#8a8f99]The SKSE plugin and the texts were written with an AI assistant (Claude), directed and tested in game by the author. The translations themselves are made on your PC by the offline engine.[/color][/size]
 
 [line]
 
 [center][size=4][color=#e0b050][b]Other mods I made[/b][/color][/size]
-[url=https://www.nexusmods.com/skyrimspecialedition/mods/200247][img]https://raw.githubusercontent.com/94diogo/MCMAutoTranslator/main/docs/images/outro_fae.gif[/img][/url]  [url=https://www.nexusmods.com/skyrimspecialedition/mods/201843][img]https://raw.githubusercontent.com/94diogo/MCMAutoTranslator/main/docs/images/outro_fai.gif[/img][/url]  [url=https://www.nexusmods.com/skyrimspecialedition/mods/203404][img]https://raw.githubusercontent.com/94diogo/MCMAutoTranslator/main/docs/images/outro_mat.gif[/img][/url]
+[url=https://www.nexusmods.com/skyrimspecialedition/mods/200247][img]https://raw.githubusercontent.com/94diogo/MCMAutoTranslator/main/docs/images/outro_fae.gif[/img][/url]  [url=https://www.nexusmods.com/skyrimspecialedition/mods/203404][img]https://raw.githubusercontent.com/94diogo/MCMAutoTranslator/main/docs/images/outro_mat.gif[/img][/url]  [url=https://www.nexusmods.com/skyrimspecialedition/mods/201843][img]https://raw.githubusercontent.com/94diogo/MCMAutoTranslator/main/docs/images/outro_fai.gif[/img][/url]
 
 [url=https://www.paypal.com/donate?token=dcAXbmIF-95MwPJnKVaeSSdzAhFgza6NsdlOncr_4BDYRkqIYs9HBvU0vWNfPQB0QsYjSojLKQPeKNbG&local.x=US][img]https://www.paypalobjects.com/webstatic/mktg/Logo/pp-logo-100px.png[/img][/url]
 [size=3][color=#f3e2b8][i]If the game finally speaks your language, you can leave a few septims for the scribe with the PayPal logo above or the [b]Donate[/b] button at the top of this page.[/i][/color][/size]
