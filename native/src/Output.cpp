@@ -2,6 +2,7 @@
 
 #include "Output.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <fstream>
 #include <sstream>
@@ -93,10 +94,10 @@ namespace pat::output
 		g_dsdDir = std::move(a_dsdDir);
 	}
 
-	std::unordered_map<std::string, std::string> LoadCache(const std::string& a_plugin)
+	std::unordered_map<std::string, std::string> LoadCache(const std::string& a_plugin, int a_lang)
 	{
 		std::unordered_map<std::string, std::string> out;
-		std::ifstream in(g_userDir / L"cache" / std::filesystem::path(a_plugin + ".r" + std::to_string(kRules) + ".tsv"), std::ios::binary);
+		std::ifstream in(g_userDir / L"cache" / std::filesystem::path(a_plugin + ".l" + std::to_string(a_lang) + ".r" + std::to_string(kRules) + ".tsv"), std::ios::binary);
 		std::string   line;
 		while (std::getline(in, line)) {
 			if (!line.empty() && line.back() == '\r') {
@@ -110,13 +111,13 @@ namespace pat::output
 		return out;
 	}
 
-	void SaveCache(const std::string& a_plugin, const std::unordered_map<std::string, std::string>& a_cache)
+	void SaveCache(const std::string& a_plugin, int a_lang, const std::unordered_map<std::string, std::string>& a_cache)
 	{
 		std::string content;
 		for (const auto& [source, translation] : a_cache) {
 			content += Escape(source) + '\t' + Escape(translation) + '\n';
 		}
-		WriteAtomic(g_userDir / L"cache" / std::filesystem::path(a_plugin + ".r" + std::to_string(kRules) + ".tsv"), content);
+		WriteAtomic(g_userDir / L"cache" / std::filesystem::path(a_plugin + ".l" + std::to_string(a_lang) + ".r" + std::to_string(kRules) + ".tsv"), content);
 	}
 
 	std::map<std::string, State> LoadStates()
@@ -129,6 +130,9 @@ namespace pat::output
 			std::string        name;
 			State              s;
 			if (std::getline(row, name, '\t') && (row >> s.size >> s.mtime >> s.entries >> s.rules)) {
+				if (!(row >> s.lang)) {
+					s.lang = -1;  // line written by an older version: translated again once
+				}
 				out[name] = s;
 			}
 		}
@@ -139,27 +143,128 @@ namespace pat::output
 	{
 		std::string content;
 		for (const auto& [name, s] : a_states) {
-			content += name + '\t' + std::to_string(s.size) + ' ' + std::to_string(s.mtime) + ' ' + std::to_string(s.entries) + ' ' + std::to_string(s.rules) + '\n';
+			content += name + '\t' + std::to_string(s.size) + ' ' + std::to_string(s.mtime) + ' ' + std::to_string(s.entries) + ' ' + std::to_string(s.rules) + ' ' + std::to_string(s.lang) + '\n';
 		}
 		WriteAtomic(g_userDir / L"state.tsv", content);
 	}
 
+	// Removes Data\SKSE\Plugins\DynamicStringDistributor\<folder>\PAT_<plugin>.json in every folder, except the ones in a_keep.
+	void RemoveStale(const std::string& a_plugin, const std::vector<std::filesystem::path>& a_keep)
+	{
+		std::error_code ec;
+		std::filesystem::directory_iterator it(g_dsdDir, ec);
+		if (ec) {
+			return;
+		}
+		for (; it != std::filesystem::directory_iterator(); it.increment(ec)) {
+			if (ec) {
+				break;
+			}
+			std::error_code ignored;
+			if (!it->is_directory(ignored)) {
+				continue;
+			}
+			const auto path = it->path() / ("PAT_" + a_plugin + ".json");
+			if (std::find(a_keep.begin(), a_keep.end(), path) == a_keep.end()) {
+				std::filesystem::remove(path, ignored);
+			}
+		}
+	}
+
+	// Removes the PAT_<name>.json files whose plugin is not in the load order.
+	void RemoveFilesNotIn(const std::set<std::string>& a_active)
+	{
+		std::error_code ec;
+		std::filesystem::directory_iterator dirs(g_dsdDir, ec);
+		if (ec) {
+			return;
+		}
+		for (; dirs != std::filesystem::directory_iterator(); dirs.increment(ec)) {
+			if (ec) {
+				break;
+			}
+			std::error_code ignored;
+			if (!dirs->is_directory(ignored)) {
+				continue;
+			}
+			std::filesystem::directory_iterator files(dirs->path(), ignored);
+			if (ignored) {
+				continue;
+			}
+			for (; files != std::filesystem::directory_iterator(); files.increment(ignored)) {
+				if (ignored) {
+					break;
+				}
+				const std::string file = files->path().filename().string();
+				if (!file.starts_with("PAT_") || !file.ends_with(".json") || file.size() <= 9) {
+					continue;
+				}
+				const std::string plugin = file.substr(4, file.size() - 9);
+				if (!a_active.contains(plugin)) {
+					std::error_code removeEc;
+					std::filesystem::remove(files->path(), removeEc);
+				}
+			}
+		}
+	}
+
+	std::wstring UserLanguage()
+	{
+		return g_userDir.filename().wstring();
+	}
+
+	std::wstring DsdLanguage()
+	{
+		std::ifstream in(g_userDir.parent_path() / L"dsd-language.txt");
+		std::string   line;
+		std::getline(in, line);
+		return { line.begin(), line.end() };
+	}
+
+	void SetDsdLanguage(const std::wstring& a_language)
+	{
+		std::string text;  // language codes are ASCII
+		for (const wchar_t c : a_language) {
+			text.push_back(static_cast<char>(c));
+		}
+		WriteAtomic(g_userDir.parent_path() / L"dsd-language.txt", text);
+	}
+
 	bool WriteEntries(const std::string& a_plugin, const std::vector<Entry>& a_entries)
 	{
-		std::string json = "[\n";
-		for (std::size_t i = 0; i < a_entries.size(); ++i) {
-			const auto& e = a_entries[i];
-			json += "  {\n    \"form_id\": " + JsonString(e.formId + "|" + a_plugin) +
-			        ",\n    \"type\": " + JsonString(e.type) + ",\n    \"string\": " + JsonString(e.text) + "\n  }";
-			json += i + 1 < a_entries.size() ? ",\n" : "\n";
+		std::map<std::string, std::vector<const Entry*>> byOrigin;
+		for (const auto& e : a_entries) {
+			if (!e.origin.empty()) {  // an empty origin would write to the DSD root
+				byOrigin[e.origin].push_back(&e);
+			}
 		}
-		json += "]\n";
-		return WriteAtomic(g_dsdDir / a_plugin / ("PAT_" + a_plugin + ".json"), json);
+		std::vector<std::filesystem::path> written;
+		bool ok = true;
+		for (const auto& [origin, list] : byOrigin) {
+			std::string json = "[\n";
+			for (std::size_t i = 0; i < list.size(); ++i) {
+				const auto& e = *list[i];
+				json += "  {\n    \"form_id\": " + JsonString(e.formId + "|" + origin) +
+				        ",\n    \"type\": " + JsonString(e.type) + ",\n    \"string\": " + JsonString(e.text) + "\n  }";
+				json += i + 1 < list.size() ? ",\n" : "\n";
+			}
+			json += "]\n";
+			const auto path = g_dsdDir / origin / ("PAT_" + a_plugin + ".json");
+			if (WriteAtomic(path, json)) {
+				written.push_back(path);
+			} else {
+				ok = false;
+			}
+		}
+		// An override that is gone must not keep its file: removed only after the new files are written.
+		if (ok) {
+			RemoveStale(a_plugin, written);
+		}
+		return ok;
 	}
 
 	void RemoveEntries(const std::string& a_plugin)
 	{
-		std::error_code ec;
-		std::filesystem::remove(g_dsdDir / a_plugin / ("PAT_" + a_plugin + ".json"), ec);
+		RemoveStale(a_plugin, {});
 	}
 }

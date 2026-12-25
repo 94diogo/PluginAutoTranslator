@@ -18,6 +18,8 @@ namespace mcmat::text
 		kKorean,
 		kItalian,
 		kGerman,
+		kFrench,
+		kPolish,  // target only: Polish text is never translated (no Polish source model)
 	};
 
 	// What a piece of text looks like, counted over its letters and words.
@@ -35,6 +37,7 @@ namespace mcmat::text
 		int spanishHits = 0;     // words from the Spanish list
 		int latinHits = 0;       // words from either list, once each (not "tempo", "valor")
 		int italianHits = 0;     // words only the Italian list has (Italian players)
+		int frenchHits = 0;      // words only the French list has (French players)
 		// Telling the three apart (1.3): words of one list only, and letters only one of them writes.
 		int ptOnly = 0;          // Portuguese-list words in neither the Spanish nor the Italian list
 		int esOnly = 0;
@@ -42,6 +45,7 @@ namespace mcmat::text
 		int ptMarks = 0;         // ã õ ç ê â ô
 		int esMarks = 0;         // ñ ¿ ¡
 		int itMarks = 0;         // è ì ò ù
+		int frMarks = 0;         // ë î û œ ÿ: French letters the others do not write
 		int kanaOnly = 0;        // kana without the marks Chinese uses too (・ ー)
 		int zhMarks = 0;         // simplified characters Japanese does not write (这 们 设 开)
 		int tradMarks = 0;       // traditional Chinese forms (這 們 說): no model for them
@@ -82,6 +86,9 @@ namespace mcmat::text
 	[[nodiscard]] std::string GameTermsPt(std::string_view a_source, std::string a_text);
 	// Cuts the "translation" / "in English" the model sticks to a label it cannot read.
 	[[nodiscard]] std::string StripModelNoise(std::string_view a_source, std::string a_text, Lang a_target);
+	// Polish only: English words the Polish model turns into the wrong thing ("Disabled" came back
+	// as "disabled people"), swapped for plain words before the model reads them.
+	[[nodiscard]] std::string PolishSafeEnglish(std::string_view a_english);
 
 	[[nodiscard]] std::string  Narrow(std::wstring_view a_wide);
 	[[nodiscard]] std::wstring Widen(std::string_view a_utf8);

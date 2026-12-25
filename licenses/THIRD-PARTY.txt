@@ -10,7 +10,7 @@ CommonLibSSE-NG. Built into it:
 
 1. CommonLibSSE-NG (alandtse fork): GPL-3.0-or-later WITH the Modding Exception and the GPL-3.0 Linking
    Exception (with Corresponding Source). The exceptions' text is in the source repository.
-2. spdlog, {fmt}, LZ4: texts below.
+2. spdlog, {fmt}, LZ4, fastText: texts below. fastText (language guard for Polish) is MIT, Facebook, Inc.
 
 == mcmat_translator.dll (the translation engine) ==
 Built from MCMAutoTranslator commit 24229b0 (translator/src unchanged since) with translator/build.ps1, which pins
@@ -29,6 +29,11 @@ files are under the Mozilla Public License 2.0 (MPL-2.0.txt). Built into it:
 
 From Mozilla's Firefox Translations project, MPL-2.0, redistributed unmodified. Origin, original file names
 and checksums are in MODELS-SOURCES.md.
+
+lid.176.ftz (the fastText language model that recognizes Polish text, models/ folder of the Polish package):
+Creative Commons Attribution-Share-Alike 3.0 (CC BY-SA 3.0). Origin: Facebook AI Research / fastText
+(https://fasttext.cc/docs/en/language-identification). It is only used to recognize Polish text, which is never
+translated. The notice is in LID-FASTTEXT-CC-BY-SA-3.0.md.
 
 
 ==============================================================================
@@ -557,3 +562,30 @@ includes package A, the condition is not imposed on package B unless it uses
 PCRE2 independently.
 
 End
+
+
+==============================================================================
+fastText
+==============================================================================
+
+MIT License
+
+Copyright (c) 2016-present, Facebook, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

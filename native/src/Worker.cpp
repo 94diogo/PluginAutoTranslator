@@ -25,9 +25,14 @@ namespace pat::worker
 			switch (a_lang) {
 			case mcmat::text::Lang::kEnglish: return "Translating plugins...";
 			case mcmat::text::Lang::kChinese: return "Translating plugins...";
+			case mcmat::text::Lang::kRussian: return "Перевод плагинов...";
 			case mcmat::text::Lang::kSpanish: return "Traduciendo plugins...";
 			case mcmat::text::Lang::kItalian: return "Traduzione dei plugin...";
-				case mcmat::text::Lang::kGerman: return "Plugins werden übersetzt...";
+			case mcmat::text::Lang::kFrench: return "Traduction des plugins...";
+			case mcmat::text::Lang::kGerman: return "Plugins werden übersetzt...";
+			case mcmat::text::Lang::kJapanese: return "プラグインを翻訳中...";
+			case mcmat::text::Lang::kKorean: return "플러그인 번역 중...";
+			case mcmat::text::Lang::kPolish: return "Tlumaczenie pluginow...";  // ASCII: the HUD font has no Polish letters
 			default: return "Traduzindo plugins...";
 			}
 		}
@@ -37,26 +42,36 @@ namespace pat::worker
 			switch (a_lang) {
 			case mcmat::text::Lang::kEnglish: return "Plugins translated. Restart the game.";
 			case mcmat::text::Lang::kChinese: return "Plugins translated. Restart the game.";
+			case mcmat::text::Lang::kRussian: return "Плагины переведены. Перезапустите игру.";
 			case mcmat::text::Lang::kSpanish: return "Plugins traducidos. Reinicia el juego.";
 			case mcmat::text::Lang::kItalian: return "Plugin tradotti. Riavvia il gioco.";
-				case mcmat::text::Lang::kGerman: return "Plugins übersetzt. Starte das Spiel neu.";
+			case mcmat::text::Lang::kFrench: return "Plugins traduits. Redémarrez le jeu.";
+			case mcmat::text::Lang::kGerman: return "Plugins übersetzt. Starte das Spiel neu.";
+			case mcmat::text::Lang::kJapanese: return "プラグインの翻訳が完了しました。ゲームを再起動してください。";
+			case mcmat::text::Lang::kKorean: return "플러그인 번역 완료. 게임을 다시 시작하세요.";
+			case mcmat::text::Lang::kPolish: return "Pluginy przetlumaczone. Uruchom gre ponownie.";  // ASCII: the HUD font has no Polish letters
 			default: return "Plugins traduzidos. Reinicie o jogo.";
 			}
 		}
 
-			// Shown when the run finished but no text needed a translation (only English plugins, or
-			// only plugins whose model is not installed).
-			std::string NothingNotice(mcmat::text::Lang a_lang)
-			{
-				switch (a_lang) {
-				case mcmat::text::Lang::kEnglish: return "No plugin needed translation.";
+		// Shown when the run finished but no text needed a translation (only English plugins, or
+		// only plugins whose model is not installed).
+		std::string NothingNotice(mcmat::text::Lang a_lang)
+		{
+			switch (a_lang) {
+			case mcmat::text::Lang::kEnglish: return "No plugin needed translation.";
 			case mcmat::text::Lang::kChinese: return "No plugin needed translation.";
-				case mcmat::text::Lang::kSpanish: return "Ningún plugin necesitaba traducción.";
-				case mcmat::text::Lang::kItalian: return "Nessun plugin aveva bisogno di traduzione.";
-					case mcmat::text::Lang::kGerman: return "Kein Plugin musste übersetzt werden.";
-				default: return "Nenhum plugin precisou de tradução.";
-				}
+			case mcmat::text::Lang::kRussian: return "Ни одному плагину не требовался перевод.";
+			case mcmat::text::Lang::kSpanish: return "Ningún plugin necesitaba traducción.";
+			case mcmat::text::Lang::kItalian: return "Nessun plugin aveva bisogno di traduzione.";
+			case mcmat::text::Lang::kFrench: return "Aucun plugin n'avait besoin de traduction.";
+			case mcmat::text::Lang::kGerman: return "Kein Plugin musste übersetzt werden.";
+			case mcmat::text::Lang::kJapanese: return "翻訳が必要なプラグインはありませんでした。";
+			case mcmat::text::Lang::kKorean: return "번역이 필요한 플러그인이 없습니다.";
+			case mcmat::text::Lang::kPolish: return "Zaden plugin nie wymagal tlumaczenia.";  // ASCII: the HUD font has no Polish letters
+			default: return "Nenhum plugin precisou de tradução.";
 			}
+		}
 
 
 		// The HUD only shows messages while a game is loaded. The worker starts on the main menu, so a
@@ -87,6 +102,12 @@ namespace pat::worker
 		}
 
 
+		// The record a text belongs to: origin plugin, local FormID (low 24 bits) and type.
+		std::string DefinerKey(const plugins::Field& a_field)
+		{
+			return a_field.origin + "|" + a_field.formId.substr(2) + "|" + a_field.type;
+		}
+
 		void Run(std::filesystem::path a_dataDir, std::filesystem::path a_modDir, mcmat::text::Lang a_lang)
 		{
 			::SetThreadPriority(::GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
@@ -103,9 +124,26 @@ namespace pat::worker
 			const auto active = plugins::ActivePlugins(pluginsTxt);
 			auto       states = output::LoadStates();
 
+			// The DSD folders hold one language at a time. After a language switch the files of the other one are dropped,
+			// and this language is translated again (each language keeps its own cache and state).
+			const bool languageChanged = output::DsdLanguage() != output::UserLanguage();
+			if (languageChanged) {
+				output::RemoveFilesNotIn({});
+				states.clear();
+				output::SetDsdLanguage(output::UserLanguage());  // marked now: a crash mid-run leaves no stale state behind
+			}
+
+			std::unordered_map<std::string, std::size_t> indexOf;
+			for (std::size_t i = 0; i < active.size(); ++i) {
+				indexOf[active[i]] = i;
+			}
 			std::set<std::string> activeSet;
 			for (const auto& name : active) {
 				activeSet.insert(name);
+			}
+			// Files of plugins that were uninstalled (their state is gone too): swept from every folder.
+			if (!active.empty()) {
+				output::RemoveFilesNotIn(activeSet);
 			}
 			// Plugins that left the load order: their files go.
 			// An empty list (missing or unreadable plugins.txt) must not delete everything: skip this step then.
@@ -138,7 +176,7 @@ namespace pat::worker
 					continue;
 				}
 				const auto found = states.find(name);
-				if (found != states.end() && found->second.rules == output::kRules && found->second.size == info.size && found->second.mtime == info.mtime) {
+				if (found != states.end() && found->second.rules == output::kRules && found->second.lang == static_cast<int>(a_lang) && found->second.size == info.size && found->second.mtime == info.mtime) {
 					continue;
 				}
 				todo.push_back(std::move(info));
@@ -149,6 +187,25 @@ namespace pat::worker
 				return;
 			}
 
+			// The game uses the last plugin in the load order that defines a record. Only that plugin's text is written:
+			// an earlier plugin's text would be applied to the same record on top of it. Read only when there is work.
+			std::unordered_map<std::string, std::size_t> lastDefiner;
+			for (std::size_t i = 0; i < active.size(); ++i) {
+				if (plugins::IsOfficial(active[i])) {
+					continue;
+				}
+				plugins::Info info;
+				if (!plugins::ReadInfo(a_dataDir / active[i], info) || info.localized || info.light) {
+					continue;
+				}
+				std::vector<plugins::Field> defined;
+				if (!plugins::ReadTexts(info, defined)) {
+					continue;
+				}
+				for (const auto& field : defined) {
+					lastDefiner[DefinerKey(field)] = i;
+				}
+			}
 			spdlog::info("{} plugins to translate", todo.size());
 			Notice(StartNotice(a_lang));
 			mcmat::engine::Init(a_modDir);
@@ -162,7 +219,13 @@ namespace pat::worker
 					continue;
 				}
 
-				auto cache = output::LoadCache(info.name);
+				const std::size_t me = indexOf[info.name];
+				std::erase_if(fields, [&](const plugins::Field& a_field) {
+					const auto found = lastDefiner.find(DefinerKey(a_field));
+					return found != lastDefiner.end() && found->second != me;
+				});
+
+				auto cache = output::LoadCache(info.name, static_cast<int>(a_lang));
 				std::vector<std::string> missing;
 				std::unordered_set<std::string> seen;
 				for (const auto& field : fields) {
@@ -190,14 +253,14 @@ namespace pat::worker
 							cache[missing[i]] = answers[i];
 						}
 					}
-					output::SaveCache(info.name, cache);
+					output::SaveCache(info.name, static_cast<int>(a_lang), cache);
 				}
 
 				std::vector<output::Entry> entries;
 				for (const auto& field : fields) {
 					const auto& pt = cache[field.text];
 					if (!pt.empty()) {
-						entries.push_back({ field.formId, field.type, pt });
+						entries.push_back({ field.formId, field.type, pt, field.origin });
 					}
 				}
 				// An incomplete plugin keeps the file it already has: a missing model must not erase earlier translations.
@@ -206,6 +269,8 @@ namespace pat::worker
 						output::RemoveEntries(info.name);
 					} else if (!output::WriteEntries(info.name, entries)) {
 						spdlog::error("cannot write the DSD file for {}", info.name);
+						states.erase(info.name);  // not marked done: the plugin is tried again on the next run
+						output::SaveStates(states);
 						continue;
 					}
 					wrote = wrote || !entries.empty();
@@ -213,7 +278,7 @@ namespace pat::worker
 				if (incomplete) {
 					states.erase(info.name);  // not marked done: the plugin is looked at again next time
 				} else {
-					states[info.name] = { info.size, info.mtime, entries.size(), output::kRules };
+					states[info.name] = { info.size, info.mtime, entries.size(), output::kRules, static_cast<int>(a_lang) };
 				}
 				output::SaveStates(states);
 				spdlog::info("{}: {} texts, {} translated now", info.name, fields.size(), entries.size());

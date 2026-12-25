@@ -1,6 +1,6 @@
 ﻿cmake_minimum_required(VERSION 3.21)
 
-project(PluginAutoTranslator VERSION 1.0.0 LANGUAGES CXX)
+project(PluginAutoTranslator VERSION 1.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -33,10 +33,18 @@ add_commonlibsse_plugin(PluginAutoTranslator
         src/Plugins.cpp
         src/Translate.cpp
         src/Output.cpp
-        src/Worker.cpp)
+        src/Worker.cpp
+        src/Polish.cpp)
+
+# fastText (MIT, Facebook): only the model reading and prediction, for the Polish guard. Third-party code, see third_party/fasttext/LICENSE.
+file(GLOB FASTTEXT_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/third_party/fasttext/src/*.cc)
+add_library(fasttext STATIC ${FASTTEXT_SOURCES})
+target_include_directories(fasttext PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/third_party/fasttext/src)
+target_compile_definitions(fasttext PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_compile_options(fasttext PRIVATE /w)
 
 target_include_directories(PluginAutoTranslator PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(PluginAutoTranslator PRIVATE spdlog::spdlog ZLIB::ZLIB)
+target_link_libraries(PluginAutoTranslator PRIVATE spdlog::spdlog ZLIB::ZLIB fasttext)
 target_precompile_headers(PluginAutoTranslator PRIVATE src/PCH.h)
 target_compile_definitions(PluginAutoTranslator PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
 target_compile_options(PluginAutoTranslator PRIVATE /W4 /permissive- /Zc:preprocessor /utf-8)

@@ -156,6 +156,12 @@ namespace pat::translate
 					++end;
 				}
 
+				// Polish only: words the Polish model turns into the wrong thing are swapped before it reads them.
+				if (first == "en-pl") {
+					for (auto& input : inputs) {
+						input = mcmat::text::PolishSafeEnglish(input);
+					}
+				}
 				std::vector<std::string> answers;
 				auto                     state = mcmat::engine::Translate(first, inputs, answers);
 				if (state == mcmat::engine::Result::kUnavailable) {
@@ -180,6 +186,11 @@ namespace pat::translate
 						if (!mcmat::text::Trim(answers[i]).empty()) {
 							pivot.emplace_back(mcmat::text::Trim(answers[i]));
 							at.push_back(i);
+						}
+					}
+					if (second == "en-pl") {
+						for (auto& line : pivot) {
+							line = mcmat::text::PolishSafeEnglish(line);
 						}
 					}
 					std::vector<std::string> targetAnswers;
