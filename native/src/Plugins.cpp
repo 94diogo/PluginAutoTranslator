@@ -196,9 +196,18 @@ namespace pat::plugins
 			a_out.light = (flags & kFlagLight) != 0;
 			const std::size_t end = std::min<std::size_t>(a_size, 24 + dataSize);
 			std::size_t       p = 24;
+			std::size_t       extended = 0;  // real size of the next subrecord, from a preceding XXXX
 			while (p + 6 <= end) {
 				const std::string sub = Tag(a_data + p);
-				const std::size_t len = U16(a_data + p + 4);
+				// A subrecord longer than 65535 bytes (the header's ONAM list of the Unofficial Patch, for one)
+				// is preceded by an XXXX subrecord that holds its real size.
+				if (sub == "XXXX" && U16(a_data + p + 4) == 4 && p + 10 <= end) {
+					extended = U32(a_data + p + 6);
+					p += 10;
+					continue;
+				}
+				const std::size_t len = extended != 0 ? extended : U16(a_data + p + 4);
+				extended = 0;
 				if (p + 6 + len > end) {
 					return false;
 				}
