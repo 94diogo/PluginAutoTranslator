@@ -1,7 +1,6 @@
 #include "PCH.h"
 
 #include "Text.h"
-#include "Polish.h"
 
 #include <optional>
 #include <span>
@@ -139,26 +138,6 @@ namespace mcmat::text
 			return words;
 		}
 
-		const std::unordered_set<std::string_view>& FrenchWords()
-		{
-			// French players only, folded (accents dropped). Words English, Portuguese, Spanish
-			// and Italian do not share ("les", "pas", "pour", "chez", "temps", "une" stay out).
-			static const std::unordered_set<std::string_view> words{
-				"avec", "dans", "vous", "votre", "nous", "sont", "cette", "lorsque", "peut", "peuvent",
-				"doit", "etre", "tous", "toutes", "chaque", "leur", "leurs", "ainsi", "aussi", "apres",
-				"selon", "depuis", "plusieurs", "moins", "beaucoup", "seulement", "souvent", "toujours",
-				"autre", "autres", "celui", "ceux", "quelque", "quelques", "afin", "desormais",
-				"parametres", "parametre", "activer", "desactiver", "activee", "desactivee", "afficher",
-				"masquer", "utiliser", "permet", "joueur", "joueurs", "degats", "armure", "ennemi",
-				"ennemis", "secondes", "heures", "jours", "aucun", "aucune", "sauvegarder", "supprimer",
-				"ajouter", "avertissement", "vitesse", "raccourci", "compagnon", "compagnons", "suiveur",
-				"suiveurs", "objets", "quantite", "choisir", "selectionner", "necessite", "poids",
-				"fonction", "fenetre", "defaut", "actuel", "actuelle", "requis", "requise", "requises",
-				"faut", "sauvegarde", "activees", "desactivees",
-			};
-			return words;
-		}
-
 		const std::unordered_set<std::string_view>& ItalianWords()
 		{
 			// Italian players only: an Italian translation pack written into the English
@@ -185,7 +164,101 @@ namespace mcmat::text
 			return words;
 		}
 
+		const std::unordered_set<std::string_view>& GermanWords()
+		{
+			// Folded forms ("für" is "fur"). Words that are not English words too, nor
+			// names English menus carry ("die", "den", "was", "will", "also", "taste", "fur" for "für", "uber",
+			// "laden", "standard", "gold", "so", "im", "an", "mit" stay out), nor words of the
+			// other languages ("des" French, "magie", "stufe", "bei" Italian too). "der" is also
+			// Portuguese ("se der"): counted apart (deShared). One German word alone never decides
+			// outside the German package (GermanWeight).
+			static const std::unordered_set<std::string_view> words{
+				"und", "ist", "nicht", "auf", "ein", "eine", "einen", "einem", "einer",
+				"wird", "werden", "wurde", "zu", "zum", "zur", "vom", "dem", "sie", "wenn", "oder",
+				"auch", "kann", "konnen", "beim", "nach", "wie", "nur", "diese", "dieser", "dieses",
+				"diesen", "diesem", "sind", "sich", "dass", "ohne", "zwischen", "unter", "mehr", "weniger", "wahrend",
+				"bevor", "immer", "niemals", "jede", "jeder", "jedes", "andere", "anderen", "sollte", "muss",
+				"mussen", "nein", "einstellungen", "einstellung", "aktivieren", "deaktivieren", "aktiviert",
+				"deaktiviert", "schaltet", "zeigt", "anzeigen", "ausblenden", "verstecken", "spieler", "schaden",
+				"waffe", "waffen", "rustung", "zauber", "gegner", "feinde", "sekunden", "minuten", "stunden",
+				"tage", "tasten", "wert", "werte", "anzahl", "geschwindigkeit", "entfernung",
+				"gefahrte", "gefahrten", "anhanger", "seite", "optionen", "speichern", "entfernen",
+				"hinzufugen", "neu", "neue", "warnung", "hinweis", "fahigkeit", "fahigkeiten",
+				"leben", "ausdauer", "gesundheit", "zeit", "andern", "auswahlen", "benotigt", "erfordert",
+				"gewicht", "trank", "tranke", "verkauf", "gegenstand", "gegenstande", "standardwert", "aber", "durch",
+				"gegen", "kein", "keine", "haben", "wurden", "begleiter", "punkte", "erhoht", "verringert",
+			};
+			return words;
+		}
+
+		const std::unordered_set<std::string_view>& FrenchWords()
+		{
+			// Folded forms ("dégâts" is "degats"). Words that are not English words too, nor
+			// names English menus carry, nor words of the other lists ("pendant", "encore",
+			// "competence", "touches", "pour", "touche" are English; "chez", "avant", "nouveau" are names; "temps" English; "une", "jamais", "celle" Portuguese,
+			// Spanish or Italian); "mais", "deja", "tres", "les" are Portuguese or
+			// Spanish too; "plus", "par", "sur", "le", "la" stay out). One French word alone never
+			// decides outside the French package (1.5).
+			static const std::unordered_set<std::string_view> words{
+				"avec", "dans", "vous", "votre", "nous", "sont", "cette", "lorsque", "lorsqu",
+				"peut", "peuvent", "doit", "etre", "tous", "toutes", "chaque", "leur", "leurs",
+				"ainsi", "aussi", "apres", "selon", "depuis", "plusieurs", "moins", "beaucoup",
+				"seulement", "souvent", "toujours", "autre", "autres", "celui", "ceux",
+				"quelque", "quelques", "afin", "puisque", "desormais", "parametres", "parametre",
+				"activer", "desactiver", "activee", "desactivee", "afficher", "masquer", "utiliser", "permet",
+				"joueur", "joueurs", "degats", "armure", "ennemi", "ennemis", "secondes", "heures",
+				"jours", "aucun", "aucune", "sauvegarder", "supprimer", "ajouter",
+				"avertissement", "vitesse", "valeur", "raccourci", "compagnon",
+				"compagnons", "suiveur", "suiveurs", "objets", "quantite", "choisir", "selectionner",
+				"necessite", "poids", "fonction", "fenetre", "defaut", "jeu", "actuel",
+				"actuelle", "requis", "furtif", "faut", "sauvegarde", "requise", "requises", "activees", "desactivees",
+			};
+			return words;
+		}
+
 		// Folds an accented Latin letter to its base letter, lower case; 0 if not Latin.
+		// Indonesian (1.10): words no other list has (a short list, two of them needed).
+		const std::unordered_set<std::string_view>& IndonesianWords()
+		{
+			static const std::unordered_set<std::string_view> words{ "yang", "dengan", "untuk", "dari", "tidak", "ini", "itu", "akan", "atau",
+				"bisa", "saya", "anda", "sudah", "dalam", "pada", "tanpa", "oleh", "kami", "adalah", "dan" };
+			return words;
+		}
+
+		// Vietnamese-only letters (1.10): ơ ư đ ă, and the vowels with a tone mark (U+1EA0..U+1EF9).
+		bool IsViLetter(char32_t a_cp)
+		{
+			return a_cp == U'ơ' || a_cp == U'Ơ' || a_cp == U'ư' || a_cp == U'Ư' || a_cp == U'đ' || a_cp == U'Đ' ||
+			       a_cp == U'ă' || a_cp == U'Ă' || (a_cp >= 0x1EA0 && a_cp <= 0x1EF9);
+		}
+
+		// Devanagari (1.10): Hindi when its words beat Marathi's. Ties and no word: Marathi, as in 1.9.
+		bool HindiText(std::string_view a_text)
+		{
+			static const std::unordered_set<std::string_view> hindi{ "है", "हैं", "और", "में", "नहीं", "आप", "किया", "था", "हूँ", "यह", "वह", "को", "से" };
+			static const std::unordered_set<std::string_view> marathi{ "आहे", "आहेत", "आणि", "मी", "तुम्ही", "केले", "होते", "माझे", "नाही", "करा", "येथे", "ते" };
+			int hi = 0;
+			int mr = 0;
+			std::size_t start = 0;
+			for (std::size_t i = 0; i <= a_text.size(); ++i) {
+				// Bytes of a multi-byte character are never ASCII, so a word only ends at ASCII.
+				if (i < a_text.size() && !(a_text[i] == ' ' || a_text[i] == '\t' || a_text[i] == '.' || a_text[i] == ',' || a_text[i] == '!' ||
+				                           a_text[i] == '?' || a_text[i] == ':' || a_text[i] == ';' || a_text[i] == '(' || a_text[i] == ')' ||
+				                           a_text[i] == '[' || a_text[i] == ']' || a_text[i] == '/' || a_text[i] == '"' || a_text[i] == '-')) {
+					continue;
+				}
+				const auto word = a_text.substr(start, i - start);
+				if (hindi.contains(word)) {
+					++hi;
+				}
+				if (marathi.contains(word)) {
+					++mr;
+				}
+				start = i + 1;
+			}
+			return hi > mr;
+		}
+
 		char Fold(char32_t a_cp)
 		{
 			if (IsAsciiLetter(a_cp)) {
@@ -206,6 +279,8 @@ namespace mcmat::text
 				return 'c';
 			case U'ñ': case U'Ñ':
 				return 'n';
+			case U'ß': case U'ẞ':
+				return 's';  // "straße" is the word "strase"
 			default:
 				return 0;
 			}
@@ -254,7 +329,14 @@ namespace mcmat::text
 						tokens.emplace_back("%");
 					}
 				} else if (c == '$') {
-					tokens.emplace_back("$");
+					// "$Accept" is one key: the key name is part of the token, so a translation
+					// that changes it ("$ Samþykkja") is not kept.
+					std::size_t j = i + 1;
+					while (j < a_text.size() && (std::isalnum(static_cast<unsigned char>(a_text[j])) || a_text[j] == '_')) {
+						++j;
+					}
+					tokens.emplace_back(a_text.substr(i, j - i));
+					i = j - 1;
 				}
 			}
 			std::ranges::sort(tokens);
@@ -270,20 +352,41 @@ namespace mcmat::text
 		kana += a_rhs.kana;
 		cjk += a_rhs.cjk;
 		hangul += a_rhs.hangul;
+		arabic += a_rhs.arabic;
+		urduMarks += a_rhs.urduMarks;
+		arabicMarks += a_rhs.arabicMarks;
+		devanagari += a_rhs.devanagari;
+		bengali += a_rhs.bengali;
+		viMarks += a_rhs.viMarks;
+		isMarks += a_rhs.isMarks;
+		idHits += a_rhs.idHits;
 		words += a_rhs.words;
 		englishHits += a_rhs.englishHits;
 		portugueseHits += a_rhs.portugueseHits;
 		spanishHits += a_rhs.spanishHits;
 		latinHits += a_rhs.latinHits;
 		italianHits += a_rhs.italianHits;
-		frenchHits += a_rhs.frenchHits;
-		frMarks += a_rhs.frMarks;
+		germanHits += a_rhs.germanHits;
 		ptOnly += a_rhs.ptOnly;
 		esOnly += a_rhs.esOnly;
 		itOnly += a_rhs.itOnly;
 		ptMarks += a_rhs.ptMarks;
 		esMarks += a_rhs.esMarks;
 		itMarks += a_rhs.itMarks;
+		deOnly += a_rhs.deOnly;
+		deMarks += a_rhs.deMarks;
+		deU += a_rhs.deU;
+		dePt += a_rhs.dePt;
+		deShared += a_rhs.deShared;
+		deWeak += a_rhs.deWeak;
+		deIt += a_rhs.deIt;
+		frenchHits += a_rhs.frenchHits;
+		frOnly += a_rhs.frOnly;
+		frMarks += a_rhs.frMarks;
+		frShared += a_rhs.frShared;
+		frWeak += a_rhs.frWeak;
+		frLines += a_rhs.frLines;
+		frElision += a_rhs.frElision;
 		kanaOnly += a_rhs.kanaOnly;
 		zhMarks += a_rhs.zhMarks;
 		jaMarks += a_rhs.jaMarks;
@@ -308,6 +411,7 @@ namespace mcmat::text
 		std::string word;
 		bool        inTag = false;
 		bool        prefix = false;  // the word is "de" in "de-equip": English, whatever the lists say
+		bool        umlautU = false;  // the word had ü: "für", "über" ("fur" alone is English)
 		const auto  flush = [&]() {
 			if (word.empty()) {
 				return;
@@ -322,14 +426,13 @@ namespace mcmat::text
 			if (SpanishWords().contains(word)) {
 				++tally.spanishHits;
 			}
-			if (!prefix && FrenchWords().contains(word)) {
-				++tally.frenchHits;
-			}
 			// Once per word, and not the Portuguese words English uses too.
 			if (!prefix && (PortugueseWords().contains(word) || SpanishWords().contains(word)) && word != "tempo" && word != "valor") {
 				++tally.latinHits;
 			} else if (!prefix && ItalianWords().contains(word)) {
 				++tally.italianHits;  // added to latinHits for Italian players only
+			} else if (!prefix && GermanWords().contains(word)) {
+				++tally.germanHits;  // added to latinHits for German players only
 			}
 			// Words the three languages share in fact, though only one list has them
 			// ("sempre", "salvar", "guardar"), and "ja" from names like Ja'Kha'jay.
@@ -350,7 +453,58 @@ namespace mcmat::text
 				tally.esOnly += es && !pt && !it;
 				tally.itOnly += it && !pt && !es;
 			}
+			// German (1.4): its own count, so the three above stay as in 1.3.
+			static const std::unordered_set<std::string> deMore{ "ich", "wir", "ihr", "dich", "mich", "noch", "schon",
+				"sehr", "jetzt", "dann", "denn", "doch", "etwas", "viel", "viele", "dein", "deine", "deinen", "euch" };
+			if (!prefix && (GermanWords().contains(word) || deMore.contains(word)) && !PortugueseWords().contains(word) &&
+				!SpanishWords().contains(word) && !ItalianWords().contains(word)) {
+				++tally.deOnly;
+			}
+			// "für" and "über" with their ü (1.4): German, and no other language writes them,
+			// so each weighs as two German words against the others (one alone still does not
+			// make an English line German: "Play Für Elise").
+			if (!prefix && umlautU && (word == "fur" || word == "uber")) {
+				tally.deOnly += 2;
+				++tally.germanHits;
+			}
+			// Short German words that are also English or other words ("Gold pro Level", "Mod
+			// an/aus" stays German for German players only; nothing else reads them).
+			// ("den", "dir" stay out: "Bandit Den", "Data dir").
+			static const std::unordered_set<std::string> deWeakWords{ "von", "pro", "mit", "bei", "im", "du", "der", "des",
+				"aus", "modus", "festlegen", "erfahrung", "kosten", "menge" };
+			if (!prefix && deWeakWords.contains(word)) {
+				++tally.deWeak;
+			}
+			// "der" is also Portuguese ("se der", "quando der"): it helps a German win, never makes one.
+			if (!prefix && word == "der") {
+				++tally.deShared;
+			}
+			// German words the other lists count as theirs: they move over only when German is weighed.
+			if (!prefix && (word == "das" || word == "um")) {
+				++tally.dePt;
+			} else if (!prefix && word == "alle") {
+				++tally.deIt;
+			}
+			// French (1.5): its own count, so everything above stays as in 1.4.
+			static const std::unordered_set<std::string> frMore{ "les", "pas", "ces", "qu", "cet", "ont", "pour", "chez", "avant", "nouveau", "une", "temps", "niveau", "armes", "quand", "recharger", "nouvelle" };
+			if (!prefix && FrenchWords().contains(word)) {
+				++tally.frenchHits;
+			}
+			if (!prefix && (FrenchWords().contains(word) || frMore.contains(word))) {
+				++tally.frOnly;
+			}
+			// Short French words that are also words elsewhere ("du" German, "il" Italian, "est"):
+			// they count for French players only, against the English list.
+			static const std::unordered_set<std::string> frWeakWords{ "du", "et", "il", "elle", "qui", "est", "sur", "ses", "des", "je" };
+			if (!prefix && frWeakWords.contains(word)) {
+				++tally.frWeak;
+			}
+			// Indonesian words (1.10).
+			if (!prefix && IndonesianWords().contains(word)) {
+				++tally.idHits;
+			}
 			prefix = false;
+			umlautU = false;
 			word.clear();
 		};
 
@@ -373,17 +527,45 @@ namespace mcmat::text
 			if (inTag) {
 				continue;  // tag names and attributes are not text
 			}
+			// 1.10: Vietnamese, Icelandic and Bengali letters. Fold has none of them, so they
+			// are counted here and split the word, as any other non-letter does.
+			if (IsViLetter(cp)) {
+				++tally.viMarks;
+				++tally.latinExtended;
+				flush();
+				continue;
+			}
+			if (cp == U'þ' || cp == U'Þ' || cp == U'ð' || cp == U'Ð') {
+				++tally.isMarks;
+				++tally.latinExtended;
+				flush();
+				continue;
+			}
+			if (cp >= 0x0980 && cp <= 0x09FF) {
+				++tally.bengali;
+				flush();
+				continue;
+			}
 			if (const char folded = Fold(cp); folded != 0) {
-				static constexpr std::u32string_view ptOwn = U"ãõçêâôÃÕÇÊÂÔ", itOwn = U"èìòùÈÌÒÙ";
+				static constexpr std::u32string_view ptOwn = U"ãõçêâôÃÕÇÊÂÔ", itOwn = U"èìòùÈÌÒÙ", deOwn = U"äößÄÖẞ";
 				if (ptOwn.find(cp) != std::u32string_view::npos) {
 					++tally.ptMarks;
 				} else if (cp == U'ñ' || cp == U'Ñ') {
 					++tally.esMarks;
 				} else if (itOwn.find(cp) != std::u32string_view::npos) {
 					++tally.itMarks;
+				} else if (deOwn.find(cp) != std::u32string_view::npos) {
+					++tally.deMarks;
+				} else if (cp == U'ü' || cp == U'Ü') {
+					++tally.deU;
 				}
-				if (cp == U'ë' || cp == U'Ë' || cp == U'î' || cp == U'Î' || cp == U'û' || cp == U'Û' || cp == U'œ' || cp == U'Œ' || cp == U'ÿ' || cp == U'Ÿ') {
+				umlautU = umlautU || cp == U'ü' || cp == U'Ü';
+				// French (1.5): letters only French writes here, and the ones it shares.
+				static constexpr std::u32string_view frOwn = U"îÎûÛëËïÏ", frBoth = U"çÇêÊâÂôÔèÈùÙ";
+				if (frOwn.find(cp) != std::u32string_view::npos) {
 					++tally.frMarks;
+				} else if (frBoth.find(cp) != std::u32string_view::npos) {
+					++tally.frShared;
 				}
 				word += folded;
 				if (IsAsciiLetter(cp)) {
@@ -394,12 +576,37 @@ namespace mcmat::text
 				continue;
 			}
 			prefix = !word.empty() && cp == U'-' && pos < a_text.size() && IsAsciiLetter(static_cast<unsigned char>(a_text[pos]));
+			// French (1.5): œ and ÿ stay outside the letters, as in 1.4, but count as French
+			// letters; an elision (l', d', qu', n'...) before a letter counts as a short French word.
+			if (cp == U'œ' || cp == U'Œ' || cp == U'ÿ' || cp == U'Ÿ') {
+				++tally.frMarks;
+			} else if ((cp == U'\'' || cp == U'’') && pos < a_text.size() &&
+			           (IsAsciiLetter(static_cast<unsigned char>(a_text[pos])) ||
+						   // é É ê Ê â Â î ô ("l'écran", "d'état"), never è/à/á ("C'è" Italian, "d'água" Portuguese)
+						   (pos + 1 < a_text.size() && static_cast<unsigned char>(a_text[pos]) == 0xC3 &&
+							   std::string_view("\xA9\x89\xAA\x8A\xA2\x82\xAE\xB4").find(a_text[pos + 1]) != std::string_view::npos)) &&
+			           (word == "l" || word == "d" || word == "qu" || word == "n" || word == "j" || word == "s" || word == "c" || word == "lorsqu" || word == "jusqu")) {
+				++tally.frElision;
+			}
 			flush();
 			if (cp == U'¿' || cp == U'¡') {
 				++tally.esMarks;
 			}
 			if (cp >= 0x0400 && cp <= 0x052F) {
 				++tally.cyrillic;
+			} else if ((cp >= 0x0620 && cp <= 0x064A) || (cp >= 0x066E && cp <= 0x06D3)) {
+				// Arabic letters (1.9): Urdu writes the same script with its own letters.
+				static constexpr std::u32string_view urdu = U"ٹڈڑںےہھۓیکگچپ";
+				static constexpr std::u32string_view arab = U"يىةك";
+				++tally.arabic;
+				if (urdu.find(cp) != std::u32string_view::npos) {
+					++tally.urduMarks;
+				}
+				if (arab.find(cp) != std::u32string_view::npos) {
+					++tally.arabicMarks;
+				}
+			} else if (cp >= 0x0900 && cp <= 0x097F) {
+				++tally.devanagari;  // Devanagari (1.9): Marathi's script
 			} else if ((cp >= 0x3040 && cp <= 0x30FF) || (cp >= 0x31F0 && cp <= 0x31FF)) {
 				++tally.kana;
 				if (cp != 0x30FB && cp != 0x30FC) {
@@ -426,6 +633,8 @@ namespace mcmat::text
 			}
 		}
 		flush();
+		tally.frOnly += tally.frElision;
+		tally.frLines = tally.frenchHits > 0 ? 1 : 0;
 		return tally;
 	}
 
@@ -438,6 +647,67 @@ namespace mcmat::text
 			}
 		}
 		return lower;
+	}
+
+	namespace
+	{
+		// German words count only two or more at a time: one alone may be a word of
+		// another language or a name ("se der", "MIT"), and must not change what 1.3 did.
+		int GermanWeight(const Tally& a_t)
+		{
+			return a_t.germanHits >= 2 ? a_t.germanHits : 0;
+		}
+
+		// The same for French (1.5).
+		int FrenchWeight(const Tally& a_t)
+		{
+			return a_t.frenchHits >= 2 ? a_t.frenchHits : 0;
+		}
+
+		// French signs of a line that count on their own: elisions, short words and î ë ï û œ
+		// only beside a word of the French list ("l'arco" is Italian, "Naïve" English).
+		int FrenchSigns(const Tally& a_t)
+		{
+			return a_t.frenchHits > 0 ? a_t.frOnly + a_t.frMarks : 0;
+		}
+
+		// Polish-only letters (U+0104-U+0107, U+0118/0119, U+0141-0144, U+015A/015B, U+0179-017C).
+		// The Latin languages of the mod, and English, never write them.
+		bool HasPolishLetter(std::string_view a_text)
+		{
+			for (std::size_t i = 0; i + 1 < a_text.size(); ++i) {
+				const auto lead = static_cast<unsigned char>(a_text[i]);
+				if (lead != 0xC4 && lead != 0xC5) {
+					continue;
+				}
+				const auto cont = static_cast<unsigned char>(a_text[i + 1]);
+				if ((cont & 0xC0) != 0x80) {
+					continue;
+				}
+				const int cp = ((lead & 0x1F) << 6) | (cont & 0x3F);
+				switch (cp) {
+				case 0x104: case 0x105: case 0x106: case 0x107: case 0x118: case 0x119:
+				case 0x141: case 0x142: case 0x143: case 0x144: case 0x15A: case 0x15B:
+				case 0x179: case 0x17A: case 0x17B: case 0x17C:
+					return true;
+				default:
+					break;
+				}
+			}
+			return false;
+		}
+
+		// Any trace of French in a line ("du", "ç", "l'"): a page judged French may decide
+		// only for such a line, never for "Daedric War Axe".
+		bool FrenchTrace(const Tally& a_t)
+		{
+			return a_t.frOnly + a_t.frWeak + a_t.frShared + a_t.frMarks > 0;
+		}
+	}
+
+	namespace
+	{
+		std::optional<Lang> LatinLanguage(const Tally& a_t, Lang a_target, bool a_page);
 	}
 
 	// The 1.2 decision, unchanged: English text to the player's language (and, for
@@ -458,6 +728,10 @@ namespace mcmat::text
 				return "ru-en"sv;
 			}
 			if (t.cjk >= 2 && t.cyrillic == 0 && t.hangul == 0) {
+				// 1.9: traditional forms and no simplified or Japanese ones: the traditional model.
+				if (t.tradMarks > 0 && t.zhMarks == 0 && t.jaMarks == 0) {
+					return "zh_hant-en"sv;
+				}
 				return "zh-en"sv;
 			}
 			// Korean may carry a few Chinese characters (hanja) among the hangul.
@@ -530,16 +804,44 @@ namespace mcmat::text
 		// files: a human translation is not English and must never go through an
 		// English model, whatever the target.
 		// (Portuguese players: only the Portuguese words count, as in 1.0.)
+		// German (1.4): two words only German writes, and few English ones, is not English
+		// for any player. (English menus carry none of these words.)
+		// A single word from the German list stays too, like the other languages' words.
+		if (t.germanHits >= std::min(2, t.words) && t.englishHits < 2 * t.germanHits) {
+			return {};
+		}
+		// French (1.5): the same rule; or two French signs (one of them a listed word, the other
+		// "les", "des", an elision...) with fewer English words.
+		if ((t.frenchHits >= std::min(2, t.words) && t.englishHits < 2 * t.frenchHits) ||
+			(t.frenchHits >= 1 && t.frOnly >= 2 && t.englishHits < t.frOnly)) {
+			return {};
+		}
 		const bool portuguese = a_target == Lang::kPortugueseBR;
 		const bool italian = a_target == Lang::kItalian;
-		const bool french = a_target == Lang::kFrench;  // French players: their own words are the French list
-		const int  latinHits = portuguese ? t.portugueseHits : french ? t.frenchHits : t.latinHits + (italian ? t.italianHits : 0);
+		const bool german = a_target == Lang::kGerman;  // 1.4: a new package, so every list counts
+		const bool french = a_target == Lang::kFrench;  // 1.5: the same
+		const int  latinHits = portuguese ? t.portugueseHits
+		                                  : t.latinHits + (italian || german || french ? t.italianHits : 0) + (german ? t.germanHits + t.deWeak : 0) +
+		                                        (french ? t.germanHits + (t.frenchHits > 0 ? t.frOnly + t.frMarks + t.frWeak : 0) : 0);
 		if (latinHits > 0 && t.englishHits < 4 * latinHits) {
+			return {};
+		}
+		// On a page that is French (1.5): a line with a trace of French and no English word is
+		// not English, for every package ("Taille du texte"); for French players, its French
+		// signs also weigh against English words ("Choisissez une option").
+		if (FrenchTrace(t) && (t.englishHits == 0 || french) && LatinLanguage(a_context, a_target, true) == Lang::kFrench &&
+			(t.englishHits == 0 || t.englishHits < 4 * (t.frOnly + t.frWeak))) {
 			return {};
 		}
 		// A text with no English word of its own, shown among Portuguese or
 		// Spanish ones ("Arqueiro" in a translated menu), is taken as theirs.
-		const int contextLatin = portuguese ? a_context.portugueseHits : french ? a_context.frenchHits : a_context.latinHits + (italian ? a_context.italianHits : 0);
+		// A German page counts for every player but the Portuguese ones (1.4).
+		// A French page counts for French players only (1.5): for the others the page
+		// weighs as in 1.4.
+		const int contextLatin = portuguese ? a_context.portugueseHits
+		                                    : a_context.latinHits + (italian || german || french ? a_context.italianHits : 0) +
+		                                          (german ? a_context.germanHits + (a_context.germanHits > 0 ? a_context.deWeak : 0) : GermanWeight(a_context)) +
+		                                          (french ? a_context.frenchHits + (a_context.frenchHits > 0 ? a_context.frWeak : 0) : 0);
 		if (!portuguese && t.englishHits == 0 && contextLatin > 0 && a_context.englishHits < 4 * contextLatin) {
 			return {};
 		}
@@ -553,11 +855,25 @@ namespace mcmat::text
 			return "en-zh"sv;
 		case Lang::kKorean:
 			return "en-ko"sv;
+		case Lang::kArabic:
+			return "en-ar"sv;
+		case Lang::kUrdu:
+			return "en-ur"sv;
+		case Lang::kMarathi:
+			return "en-mr"sv;
+		case Lang::kChineseTraditional:
+			return "en-zh_hant"sv;
+		case Lang::kHindi:
+			return "en-hi"sv;
+		case Lang::kBengali:
+			return "en-bn"sv;
 		default:
 			break;
 		}
 
-		const auto model = a_target == Lang::kSpanish ? "en-es"sv : italian ? "en-it"sv : a_target == Lang::kGerman ? "en-de"sv : french ? "en-fr"sv : a_target == Lang::kPolish ? "en-pl"sv : "en-pt"sv;
+		// 1.10: Vietnamese, Icelandic and Indonesian are Latin too, but their own models come first.
+		const auto model = a_target == Lang::kVietnamese ? "en-vi"sv : a_target == Lang::kIcelandic ? "en-is"sv : a_target == Lang::kIndonesian ? "en-id"sv
+		                 : a_target == Lang::kPolish ? "en-pl"sv : a_target == Lang::kSpanish ? "en-es"sv : italian ? "en-it"sv : german ? "en-de"sv : french ? "en-fr"sv : "en-pt"sv;
 		if (t.englishHits > 0) {
 			return model;
 		}
@@ -570,7 +886,9 @@ namespace mcmat::text
 	namespace
 	{
 		constexpr Lang kAll[] = { Lang::kPortugueseBR, Lang::kRussian, Lang::kJapanese, Lang::kChinese,
-			Lang::kEnglish, Lang::kSpanish, Lang::kKorean, Lang::kItalian, Lang::kGerman, Lang::kFrench, Lang::kPolish };
+			                      Lang::kEnglish, Lang::kSpanish, Lang::kKorean, Lang::kItalian, Lang::kGerman, Lang::kFrench, Lang::kPolish,
+			                      Lang::kArabic, Lang::kUrdu, Lang::kMarathi, Lang::kChineseTraditional,
+						Lang::kVietnamese, Lang::kIcelandic, Lang::kIndonesian, Lang::kHindi, Lang::kBengali };
 
 		std::string_view ModelCode(Lang a_lang)
 		{
@@ -595,6 +913,24 @@ namespace mcmat::text
 				return "fr"sv;
 			case Lang::kPolish:
 				return "pl"sv;
+			case Lang::kArabic:
+				return "ar"sv;
+			case Lang::kUrdu:
+				return "ur"sv;
+			case Lang::kMarathi:
+				return "mr"sv;
+			case Lang::kChineseTraditional:
+				return "zh_hant"sv;
+			case Lang::kVietnamese:
+				return "vi"sv;
+			case Lang::kIcelandic:
+				return "is"sv;
+			case Lang::kIndonesian:
+				return "id"sv;
+			case Lang::kHindi:
+				return "hi"sv;
+			case Lang::kBengali:
+				return "bn"sv;
 			default:
 				return "pt"sv;
 			}
@@ -608,58 +944,181 @@ namespace mcmat::text
 				std::unordered_map<int, std::string> out;
 				for (const auto src : kAll) {
 					for (const auto trg : kAll) {
-						if (src == trg || src == Lang::kEnglish || src == Lang::kPolish) {
+						if (src == trg || src == Lang::kEnglish) {
 							continue;
 						}
 						std::string route = std::format("{}-en", ModelCode(src));
 						if (trg != Lang::kEnglish) {
 							route += std::format("+en-{}", ModelCode(trg));
 						}
-						out.emplace(static_cast<int>(src) * 16 + static_cast<int>(trg), std::move(route));
+						out.emplace(static_cast<int>(src) * 32 + static_cast<int>(trg), std::move(route));
 					}
 				}
 				return out;
 			}();
-			const auto it = routes.find(static_cast<int>(a_source) * 16 + static_cast<int>(a_target));
+			const auto it = routes.find(static_cast<int>(a_source) * 32 + static_cast<int>(a_target));
 			return it == routes.end() ? std::string_view{} : std::string_view(it->second);
 		}
 
-		// Portuguese, Spanish or Italian, when the words say so clearly; English or
-		// unclear gives nothing.
-		std::optional<Lang> LatinLanguage(const Tally& a_t)
+		// Portuguese, Spanish, Italian or German, when the words say so clearly;
+		// English or unclear gives nothing. (The 1.4 rule, unchanged.)
+		std::optional<Lang> LatinLanguage14(const Tally& a_t, Lang a_target, bool a_page)
 		{
-			const int foreign = a_t.latinHits + a_t.italianHits + a_t.frenchHits;
-			if (foreign == 0 || a_t.englishHits >= 4 * foreign) {
-				return std::nullopt;
-			}
 			const int pt = a_t.ptOnly + a_t.ptMarks;
 			const int es = a_t.esOnly + a_t.esMarks;
 			const int it = a_t.itOnly + a_t.itMarks;
-			const int fr = a_t.frenchHits + a_t.frMarks;
 			// A clear win only: two signs more than the next language.
-			const auto wins = [](int a_win, int a_other1, int a_other2, int a_other3) { return a_win >= std::max({ a_other1, a_other2, a_other3 }) + 2; };
-			if (wins(pt, es, it, fr)) {
+			const auto wins = [](int a_win, int a_other1, int a_other2, int a_other3) {
+				return a_win >= std::max({ a_other1, a_other2, a_other3 }) + 2;
+			};
+			// The page, outside the German package: the 1.3 rule exactly ("danke für alles" in a
+			// credit line must not turn a Portuguese page German). German decides only a page
+			// the 1.3 rule leaves open, with two German words and no sign of the player's own.
+			if (a_page && a_target != Lang::kGerman) {
+				const int foreign13 = a_t.latinHits + a_t.italianHits;
+				if (foreign13 > 0 && a_t.englishHits < 4 * foreign13) {
+					if (wins(pt, es, it, 0)) {
+						return Lang::kPortugueseBR;
+					}
+					if (wins(es, pt, it, 0)) {
+						return Lang::kSpanish;
+					}
+					if (wins(it, pt, es, 0)) {
+						return Lang::kItalian;
+					}
+				}
+				const int own = a_target == Lang::kPortugueseBR ? pt : a_target == Lang::kSpanish ? es : a_target == Lang::kItalian ? it : 0;
+				const int de = a_t.deOnly + (a_t.deOnly > 0 ? a_t.deMarks : 0);
+				if (own == 0 && GermanWeight(a_t) >= 2 && a_t.englishHits < 4 * a_t.germanHits && wins(de, pt, es, it)) {
+					return Lang::kGerman;
+				}
+				return std::nullopt;
+			}
+			const int foreign = a_t.latinHits + a_t.italianHits + GermanWeight(a_t);
+			if (foreign == 0 || a_t.englishHits >= 4 * foreign) {
+				return std::nullopt;
+			}
+			// ä ö ß count only beside a German word (Björn, Ragnarök are names), and ü for
+			// German only: Spanish writes it too.
+			const int de = a_t.deOnly + (a_t.deOnly > 0 ? a_t.deMarks : 0);
+			// Outside the German package German needs two words of its own ("für" counts once
+			// here), so one word never changes what 1.3 did.
+			const bool deStrong = a_target == Lang::kGerman ? a_t.deOnly > 0 : a_t.deOnly >= 2 && a_t.germanHits >= 2;
+			const int  deVs = deStrong ? de : 0;
+			// German wins first when it clearly outweighs the rest. Outside the German package
+			// it needs two German words, or "für"/"über" with no other-language sign but
+			// das/um/alle ("Das Menü für das Inventar", not "Tradução für um amigo").
+			const bool deWin = a_target == Lang::kGerman
+			                       ? a_t.deOnly > 0
+			                       : a_t.deOnly >= 2 && (a_t.germanHits >= 2 || (a_t.latinHits + a_t.italianHits == a_t.dePt + a_t.deIt &&
+			                                                                      pt == a_t.dePt && es == 0 && it == a_t.deIt &&
+			                                                                      (a_t.deOnly >= 3 || a_t.deMarks > 0 || a_t.deU >= 2)));
+			const int deAll = de + a_t.deU + a_t.dePt + a_t.deIt + a_t.deShared;
+			if (deWin && wins(deAll, pt - a_t.dePt, es, it - a_t.deIt)) {
+				return Lang::kGerman;
+			}
+			// German players: Portuguese or Italian that wins only by das/um/alle, on a line
+			// with nothing else of its own or with German letters, is German ("Senkt das
+			// Tempo um 50%", "Wählt das Ziel um das Pferd herum"): left as it is.
+			if (a_target == Lang::kGerman &&
+			    ((pt > 0 && pt == a_t.dePt && it - a_t.deIt <= 0 && a_t.latinHits + a_t.italianHits == a_t.dePt + a_t.deIt) ||
+			     (a_t.deMarks + (a_t.deOnly > 0 ? a_t.deU : 0) > 0 && !wins(pt - a_t.dePt, es, it - a_t.deIt, deVs)))) {
+				if (wins(pt, es, it, deVs) || wins(it, pt, es, deVs)) {
+					return std::nullopt;
+				}
+			}
+			if (wins(pt, es, it, deVs)) {
 				return Lang::kPortugueseBR;
 			}
-			if (wins(es, pt, it, fr)) {
+			if (wins(es, pt, it, deVs)) {
 				return Lang::kSpanish;
 			}
-			if (wins(it, pt, es, fr)) {
+			if (wins(it, pt, es, deVs)) {
 				return Lang::kItalian;
-			}
-			if (wins(fr, pt, es, it)) {
-				return Lang::kFrench;
 			}
 			return std::nullopt;
 		}
 
+		// French (1.5) is weighed first; when it does not win, the 1.4 rule decides as before.
+		std::optional<Lang> LatinLanguage(const Tally& a_t, Lang a_target, bool a_page)
+		{
+			const int pt = a_t.ptOnly + a_t.ptMarks;
+			const int es = a_t.esOnly + a_t.esMarks;
+			const int it = a_t.itOnly + a_t.itMarks;
+			const int de = a_t.deOnly + (a_t.deOnly > 0 ? a_t.deMarks : 0);
+			// î û ë ï œ count only beside a French word (Zoë, naïve); ç ê â ô è ù count for
+			// French as much as for Portuguese or Italian, so they never decide alone.
+			const int  fr = a_t.frOnly + (a_t.frOnly > 0 ? a_t.frMarks : 0) + a_t.frShared;
+			const auto wins = [](int a_win, std::initializer_list<int> a_others) { return a_win >= std::max(a_others) + 2; };
+			if (a_target == Lang::kFrench) {
+				// French players: a line with a sign of French is theirs when French wins, another
+				// language's only when it wins against French too; otherwise it stays as it is.
+				if (FrenchSigns(a_t) > 0 && a_t.englishHits < 4 * a_t.frOnly) {
+					if (wins(fr, { pt, es, it, de })) {
+						return Lang::kFrench;
+					}
+					if (wins(pt, { es, it, de, fr })) {
+						return Lang::kPortugueseBR;
+					}
+					if (wins(es, { pt, it, de, fr })) {
+						return Lang::kSpanish;
+					}
+					if (wins(it, { pt, es, de, fr })) {
+						return Lang::kItalian;
+					}
+					if (a_t.deOnly > 0 && wins(de + a_t.deU, { pt, es, it, fr })) {
+						return Lang::kGerman;
+					}
+					return std::nullopt;
+				}
+				return LatinLanguage14(a_t, a_target, a_page);
+			}
+			if (a_page) {
+				// The page: the 1.4 rule first; French only for a page it leaves open, with two
+				// French words and no sign of the player's own language.
+				if (const auto lang = LatinLanguage14(a_t, a_target, true)) {
+					return lang;
+				}
+				// (ç ê â ô è ù on a French page are French's, not the player's own sign.)
+				const int own = a_target == Lang::kPortugueseBR ? a_t.ptOnly + std::max(0, a_t.ptMarks - a_t.frShared)
+				                : a_target == Lang::kSpanish    ? es
+				                : a_target == Lang::kItalian    ? a_t.itOnly + std::max(0, a_t.itMarks - a_t.frShared)
+				                : a_target == Lang::kGerman     ? de
+				                                                : 0;
+				// (Stricter than for a line: one French thank-you line must not make an English page French.)
+				// (2 French texts at least: one thank-you line in French does not make a credits page French.)
+				if (own == 0 && a_t.frLines >= 2 && a_t.frenchHits >= 3 && a_t.englishHits < a_t.frenchHits && wins(fr, { pt, es, it, de })) {
+					return Lang::kFrench;
+				}
+				return std::nullopt;
+			}
+			// Outside the French package a line needs two French signs, one of them a listed word.
+			if (a_t.frOnly >= 2 && a_t.frenchHits >= 1 && a_t.englishHits < 2 * a_t.frOnly && wins(fr, { pt, es, it, de })) {
+				return Lang::kFrench;
+			}
+			return LatinLanguage14(a_t, a_target, false);
+		}
+
 		std::optional<Lang> SourceLanguage(std::string_view a_text, const Tally& t, const Tally& a_context, Lang a_target)
 		{
+			// 1.9: the scripts of the new languages. Arabic letters are Urdu's too; only
+			// Urdu's own letters make it Urdu. Devanagari is Marathi's (Hindi would count here).
+			// A line mixing scripts ("Iron Sword مرحبا") keeps the old rules: its Latin part decides.
+			const int latinLetters = t.asciiLetters + t.latinExtended;
+			if (t.arabic >= 2 && latinLetters == 0 && t.cyrillic + t.kana + t.cjk + t.hangul + t.devanagari + t.bengali == 0) {
+				return t.urduMarks > t.arabicMarks ? Lang::kUrdu : Lang::kArabic;
+			}
+			if (t.devanagari >= 2 && latinLetters == 0 && t.cyrillic + t.kana + t.cjk + t.hangul + t.arabic + t.bengali == 0) {
+				return HindiText(a_text) ? Lang::kHindi : Lang::kMarathi;
+			}
+			if (t.bengali >= 2 && latinLetters == 0 && t.cyrillic + t.kana + t.cjk + t.hangul + t.arabic + t.devanagari == 0) {
+				return Lang::kBengali;
+			}
 			// Japanese never writes the simplified forms: "显示の伤害" is Chinese with a
 			// stray の, left as it is.
 			// For Chinese players one kana is not enough ("魔法の力" in a title).
 			if (t.kanaOnly > 0 && t.cyrillic == 0 && t.hangul == 0) {
-				if (t.zhMarks > 0 || (a_target == Lang::kChinese && t.kanaOnly < 2)) {
+				if (t.zhMarks > 0 || ((a_target == Lang::kChinese || a_target == Lang::kChineseTraditional) && t.kanaOnly < 2)) {
 					return std::nullopt;
 				}
 				return Lang::kJapanese;
@@ -675,15 +1134,16 @@ namespace mcmat::text
 				// Kanji alone: the forms only one of the two languages writes decide,
 				// then the page (kana around it is Japanese). Traditional Chinese is
 				// left as it is: the Chinese model reads simplified only.
+				// 1.9: traditional forms and none of the simplified or Japanese ones: traditional Chinese.
 				if (t.tradMarks > 0) {
-					return std::nullopt;
+					return t.zhMarks == 0 && t.jaMarks == 0 ? std::optional<Lang>(Lang::kChineseTraditional) : std::nullopt;
 				}
 				if (t.zhMarks != t.jaMarks) {
 					return t.zhMarks > t.jaMarks ? Lang::kChinese : Lang::kJapanese;
 				}
 				// Japanese and Chinese players: kanji they can read may be their own
 				// language; only the text itself may say otherwise.
-				if (a_target == Lang::kJapanese || a_target == Lang::kChinese) {
+				if (a_target == Lang::kJapanese || a_target == Lang::kChinese || a_target == Lang::kChineseTraditional) {
 					return std::nullopt;
 				}
 				if (a_context.zhMarks != a_context.jaMarks) {
@@ -696,9 +1156,23 @@ namespace mcmat::text
 			if (t.cyrillic > 0 || t.cjk > 0 || t.hangul > 0 || t.asciiLetters + t.latinExtended < 2 || t.words < 2) {
 				return std::nullopt;
 			}
+			// 1.10: letters only Icelandic or Vietnamese write; they decide before the word lists.
+			if (t.isMarks > 0 && t.englishHits == 0) {
+				return Lang::kIcelandic;
+			}
+			if (t.viMarks > 0 && t.englishHits == 0) {
+				return Lang::kVietnamese;
+			}
 			// A word only the player's language uses: the text is (partly) theirs already.
-			if ((a_target == Lang::kPortugueseBR && t.ptOnly + t.ptMarks > 0) || (a_target == Lang::kSpanish && t.esOnly + t.esMarks > 0) ||
-				(a_target == Lang::kItalian && t.itOnly + t.itMarks > 0) || (a_target == Lang::kFrench && t.frenchHits > 0)) {
+			// Unless German wins clearly (1.4): "alle" is Italian too.
+			const auto latin = LatinLanguage(t, a_target, false);
+			// Nor when French wins clearly (1.5).
+			if (latin != Lang::kGerman && latin != Lang::kFrench &&
+				// (ç ê â ô è ù beside a French sign are French's, not the player's own: 1.5.)
+				((a_target == Lang::kPortugueseBR && t.ptOnly + (t.frenchHits > 0 ? std::max(0, t.ptMarks - t.frShared) : t.ptMarks) > 0) ||
+				(a_target == Lang::kSpanish && t.esOnly + t.esMarks > 0) ||
+				(a_target == Lang::kItalian && t.itOnly + (t.frenchHits > 0 ? std::max(0, t.itMarks - t.frShared) : t.itMarks) > 0) || (a_target == Lang::kGerman && (latin ? 0 : t.deOnly + t.deMarks + (t.deOnly > 0 ? t.deU : 0)) > 0) ||
+				(a_target == Lang::kFrench && (latin ? 0 : FrenchSigns(t)) > 0))) {
 				return std::nullopt;
 			}
 			// A file name ("Creatures.xml") is not text.
@@ -708,15 +1182,26 @@ namespace mcmat::text
 					return std::nullopt;
 				}
 			}
-			if (const auto own = LatinLanguage(t)) {
-				return own;
+			if (latin) {
+				return latin;
+			}
+			// Indonesian (1.10): two of its words, and no English word.
+			if (t.idHits >= 2 && t.englishHits == 0) {
+				return Lang::kIndonesian;
+			}
+			// A line with a French sign but a shared word ("Vitesse de déplacement") on a page
+			// that is French: French, for every player but the French ones (1.5).
+			if (a_target != Lang::kFrench && FrenchSigns(t) > 0 && t.englishHits == 0 && LatinLanguage(a_context, a_target, true) == Lang::kFrench) {
+				return Lang::kFrench;
 			}
 			// No word of any list ("Arqueiro forte"): the page decides, for a phrase only
 			// (two words are often a name).
 			// Not for English players: an English phrase with no listed word ("Iron Sword")
 			// must stay English.
-			if (a_target != Lang::kEnglish && t.englishHits == 0 && t.latinHits + t.italianHits == 0 && t.words >= 3) {
-				return LatinLanguage(a_context);
+			if (a_target != Lang::kEnglish && t.englishHits == 0 && t.latinHits + t.italianHits + GermanWeight(t) + FrenchWeight(t) == 0 && t.words >= 3) {
+				const auto page = LatinLanguage(a_context, a_target, true);
+				// French only for a line with a trace of French (1.5).
+				return page == Lang::kFrench && !FrenchTrace(t) ? std::nullopt : page;
 			}
 			return std::nullopt;
 		}
@@ -724,8 +1209,9 @@ namespace mcmat::text
 
 	std::string_view PickModel(std::string_view a_text, Lang a_target, const Tally& a_context)
 	{
-		// Polish text (any target) is left alone: there is no Polish source model, and a Polish target keeps its own text.
-		if (polish::IsPolish(a_text)) {
+		// Polish is a target only (1.8): a text with a Polish-only letter is never a source,
+		// for any package. No other language of the mod writes these letters.
+		if (HasPolishLetter(a_text)) {
 			return {};
 		}
 		if (const auto model = PickFromEnglish(a_text, a_target, a_context); !model.empty()) {
@@ -759,7 +1245,7 @@ namespace mcmat::text
 				return;
 			}
 			const Tally t = Count(current);
-			const bool  hasLetters = t.asciiLetters + t.latinExtended + t.cyrillic + t.kana + t.cjk + t.hangul > 0;
+			const bool  hasLetters = t.asciiLetters + t.latinExtended + t.cyrillic + t.kana + t.cjk + t.hangul + t.arabic + t.devanagari + t.bengali > 0;
 			pieces.push_back({ std::move(current), hasLetters });
 			current.clear();
 		};
@@ -780,12 +1266,20 @@ namespace mcmat::text
 				pieces.push_back({ std::string(1, c), false });
 				continue;
 			}
-			// Translation files write a line break as the two characters \n.
-			if (c == '\\' && i + 1 < a_text.size() && a_text[i + 1] == 'n') {
-				flush();
-				pieces.push_back({ "\\n", false });
-				++i;
-				continue;
+			// Translation files write a line break as the two characters \n, sometimes
+			// doubled as \\n. Keep the whole run of backslashes plus the n as one piece,
+			// so no lone backslash is left at the end of the text before it.
+			if (c == '\\') {
+				std::size_t end = i;
+				while (end < a_text.size() && a_text[end] == '\\') {
+					++end;
+				}
+				if (end < a_text.size() && a_text[end] == 'n') {
+					flush();
+					pieces.push_back({ std::string(a_text.substr(i, end - i + 1)), false });
+					i = end;
+					continue;
+				}
 			}
 			current += c;
 		}
@@ -796,6 +1290,20 @@ namespace mcmat::text
 	bool TokensKept(std::string_view a_source, std::string_view a_output)
 	{
 		return Tokens(a_source) == Tokens(a_output);
+	}
+
+	bool NamesKept(std::string_view a_source, std::string_view a_output, std::span<const std::string> a_names)
+	{
+		const auto source = Trim(a_source);
+		for (const auto& name : a_names) {
+			if (source == name || name.empty()) {
+				continue;
+			}
+			if (a_source.find(name) != std::string_view::npos && a_output.find(name) == std::string_view::npos) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	namespace
@@ -974,10 +1482,47 @@ namespace mcmat::text
 		static constexpr std::string_view es[] = { "(Traducción)", "Traducción", "(en inglés)", "(En inglés)", "En inglés", "en inglés" };
 		static constexpr std::string_view ko[] = { "(번역)", "번역", "(영어)", "（영어）" };
 		static constexpr std::string_view it[] = { "(Traduzione)", "Traduzione", "(in inglese)", "(In inglese)", "In inglese", "in inglese" };
-		static constexpr std::string_view fr[] = { "(Traduction)", "Traduction", "(en anglais)", "(En anglais)", "En anglais", "en anglais" };
 		static constexpr std::string_view de[] = { "(Übersetzung)", "Übersetzung", "(auf Englisch)", "(Auf Englisch)", "Auf Englisch", "auf Englisch" };
+		static constexpr std::string_view fr[] = { "(Traduction)", "Traduction", "(en anglais)", "(En anglais)", "En anglais", "en anglais" };
 		static constexpr std::string_view pl[] = { "(Tłumaczenie)", "Tłumaczenie", "(po angielsku)", "(Po angielsku)", "Po angielsku", "po angielsku" };
+		static constexpr std::string_view ar[] = { "(ترجمة)", "ترجمة", "(بالإنجليزية)", "(باللغة الإنجليزية)", "بالإنجليزية" };
+		static constexpr std::string_view ur[] = { "(ترجمہ)", "ترجمہ", "(انگریزی میں)", "انگریزی میں" };
+		static constexpr std::string_view mr[] = { "(भाषांतर)", "भाषांतर", "(इंग्रजीत)", "इंग्रजीत" };
+		static constexpr std::string_view zhHant[] = { "(翻譯)", "翻譯", "(英文)", "（英文）" };
+		// 1.10: the labels of the new languages (written by the mod, to be checked by a native speaker).
+		static constexpr std::string_view vi[] = { "(Bản dịch)", "Bản dịch", "(tiếng Anh)", "(Tiếng Anh)" };
+		static constexpr std::string_view is[] = { "(Þýðing)", "Þýðing", "(á ensku)", "(Á ensku)" };
+		static constexpr std::string_view id[] = { "(Terjemahan)", "Terjemahan", "(dalam bahasa Inggris)", "(Dalam bahasa Inggris)" };
+		static constexpr std::string_view hi[] = { "(अनुवाद)", "अनुवाद", "(अंग्रेज़ी में)", "अंग्रेज़ी में" };
+		static constexpr std::string_view bn[] = { "(অনুবাদ)", "অনুবাদ", "(ইংরেজিতে)", "ইংরেজিতে" };
 		switch (a_target) {
+		case Lang::kArabic:
+			tails = ar;
+			break;
+		case Lang::kUrdu:
+			tails = ur;
+			break;
+		case Lang::kMarathi:
+			tails = mr;
+			break;
+		case Lang::kChineseTraditional:
+			tails = zhHant;
+			break;
+		case Lang::kVietnamese:
+			tails = vi;
+			break;
+		case Lang::kIcelandic:
+			tails = is;
+			break;
+		case Lang::kIndonesian:
+			tails = id;
+			break;
+		case Lang::kHindi:
+			tails = hi;
+			break;
+		case Lang::kBengali:
+			tails = bn;
+			break;
 		case Lang::kPolish:
 			tails = pl;
 			break;
@@ -1012,8 +1557,26 @@ namespace mcmat::text
 			return a_text;
 		}
 		const auto source = LowerAscii(a_source);
-		if (source.find("transl") != std::string::npos || source.find("english") != std::string::npos) {
+		if (source.find("transl") != std::string::npos || source.find("english") != std::string::npos ||
+			source.find("anglais") != std::string::npos || source.find("traduction") != std::string::npos) {
 			return a_text;
+		}
+		// German puts the noun last ("Automatische Übersetzung"): a source about translation
+		// or English, in any language, keeps the whole output (1.4, German players only).
+		if (a_target == Lang::kGerman) {
+			for (const auto word : { "tradu", "inglês", "inglés", "ingles", "inglese", "übersetz", "Übersetz", "englisch", "перевод", "Перевод", "англ", "Англ", "翻訳", "翻译", "번역", "英語", "英文", "英语", "영어" }) {
+				if (a_source.find(word) != std::string_view::npos || source.find(word) != std::string::npos) {
+					return a_text;
+				}
+			}
+		}
+		// French players likewise (1.5): a source about translation or English keeps the whole output.
+		if (a_target == Lang::kFrench) {
+			for (const auto word : { "tradu", "inglês", "inglés", "ingles", "inglese", "anglais", "Anglais", "übersetz", "Übersetz", "englisch", "перевод", "Перевод", "англ", "Англ", "翻訳", "翻译", "번역", "英語", "英文", "英语", "영어" }) {
+				if (a_source.find(word) != std::string_view::npos || source.find(word) != std::string::npos) {
+					return a_text;
+				}
+			}
 		}
 		for (const auto tail : tails) {
 			const std::string_view core = Trim(a_text);

@@ -1,13 +1,12 @@
 #include "PCH.h"
 
-#include "Polish.h"
 #include "Worker.h"
 
 #include <spdlog/sinks/basic_file_sink.h>
 
 namespace
 {
-	constexpr auto kVersion = "1.2.0"sv;
+	constexpr auto kVersion = "2.0.0"sv;
 
 	void InitLog()
 	{
@@ -49,11 +48,14 @@ namespace
 		if (language == L"PTBR" || language == L"PORTUGUESE") {
 			return Lang::kPortugueseBR;
 		}
+		if (language == L"RUSSIAN") {
+			return Lang::kRussian;
+		}
 		if (language == L"JAPANESE") {
 			return Lang::kJapanese;
 		}
-		if (language == L"KOREAN") {
-			return Lang::kKorean;
+		if (language == L"CHINESE") {
+			return Lang::kChinese;
 		}
 		if (language == L"ENGLISH") {
 			return Lang::kEnglish;
@@ -61,23 +63,47 @@ namespace
 		if (language == L"SPANISH") {
 			return Lang::kSpanish;
 		}
+		if (language == L"KOREAN") {
+			return Lang::kKorean;
+		}
 		if (language == L"ITALIAN") {
 			return Lang::kItalian;
-		}
-		if (language == L"CHINESE") {
-			return Lang::kChinese;
 		}
 		if (language == L"GERMAN") {
 			return Lang::kGerman;
 		}
-		if (language == L"RUSSIAN") {
-			return Lang::kRussian;
+		if (language == L"POLISH") {
+			return Lang::kPolish;
 		}
 		if (language == L"FRENCH") {
 			return Lang::kFrench;
 		}
-		if (language == L"POLISH") {
-			return Lang::kPolish;
+		if (language == L"ARABIC") {
+			return Lang::kArabic;
+		}
+		if (language == L"URDU") {
+			return Lang::kUrdu;
+		}
+		if (language == L"MARATHI") {
+			return Lang::kMarathi;
+		}
+		if (language == L"CHINESE_TRADITIONAL") {
+			return Lang::kChineseTraditional;
+		}
+		if (language == L"VIETNAMESE") {
+			return Lang::kVietnamese;
+		}
+		if (language == L"ICELANDIC") {
+			return Lang::kIcelandic;
+		}
+		if (language == L"INDONESIAN") {
+			return Lang::kIndonesian;
+		}
+		if (language == L"HINDI") {
+			return Lang::kHindi;
+		}
+		if (language == L"BENGALI") {
+			return Lang::kBengali;
 		}
 		return std::nullopt;
 	}
@@ -95,11 +121,6 @@ namespace
 			return;
 		}
 		spdlog::info("language {}", mcmat::text::Narrow(code));
-		// fastText language guard: without it Polish text is not recognized and is left to the other models.
-		if (!mcmat::polish::Init(modDir / L"lid.176.ftz")) {
-			spdlog::warn("lid.176.ftz missing or wrong size: Polish text is not recognized");
-		}
-
 		// The state and cache live in %LOCALAPPDATA% (not Documents: OneDrive locks those files).
 		// One folder per language: a player who switches packages starts clean.
 		wchar_t* local = nullptr;

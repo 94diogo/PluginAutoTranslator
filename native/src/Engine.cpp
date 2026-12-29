@@ -1,36 +1,35 @@
 #include "PCH.h"
 
 #include "Engine.h"
+#include "TranslationCore.h"
 
+#include <bcrypt.h>
+#include <cstdlib>
+#include <fstream>
+#include <iterator>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
+// The translation engine is the Auto Translation Core (TranslationCore.dll in
+// Data\SKSE\Plugins\TranslationCore), API v1. This plugin ships no engine and no models: 1.3 and later
+// need the Core file of the language the player uses (docs/PLANO.md, Etapa 2).
 namespace mcmat::engine
 {
 	namespace
 	{
-		struct Model;  // opaque, owned by the engine DLL
-
-		using LoadFn = Model* (*)(const char*, const char*, const char*, const char*, char*, int);
-		using TranslateFn = int (*)(Model*, const char* const*, int, char**, char*, int);
-		using FreeFn = void (*)(char*);
-		using UnloadFn = void (*)(Model*);
-		using VersionFn = const char* (*)();
-
 		struct State
 		{
-			std::filesystem::path                    modDir;
-			HMODULE                                  dll = nullptr;
-			bool                                     dllFailed = false;
-			LoadFn                                   load = nullptr;
-			TranslateFn                              translate = nullptr;
-			FreeFn                                   free = nullptr;
-			UnloadFn                                 unload = nullptr;
-			std::unordered_map<std::string, Model*>  models;
-			std::unordered_set<std::string>          broken;  // do not retry this session
-			std::unordered_map<std::string, int>     failures;  // failed calls in a row, per model
+			std::filesystem::path                     modDir;
+			std::filesystem::path                     coreDir;  // Data\SKSE\Plugins\TranslationCore
+			HMODULE                                   dll = nullptr;
+			bool                                      dllFailed = false;
+			const TcApi1*                             api = nullptr;
+			std::unordered_map<std::string, TcModel*> models;
+			std::unordered_set<std::string>           broken;    // do not retry this session
+			std::unordered_map<std::string, int>      failures;  // failed calls in a row, per model
 			std::unordered_map<std::string, std::uint64_t> lastUse;  // for the memory cap
-			std::uint64_t                            uses = 0;
+			std::uint64_t                             uses = 0;
 		};
 
 		State& S()
@@ -45,56 +44,135 @@ namespace mcmat::engine
 			return { reinterpret_cast<const char*>(u8.data()), u8.size() };
 		}
 
-		bool LoadDll()
+		bool LoadCore()
 		{
 			auto& s = S();
-			if (s.dll) {
+			if (s.api) {
 				return true;
 			}
 			if (s.dllFailed) {
 				return false;
 			}
-			const auto path = s.modDir / L"mcmat_translator.dll";
+			const auto path = s.coreDir / L"TranslationCore.dll";
 			s.dll = ::LoadLibraryExW(path.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
 			if (!s.dll) {
 				s.dllFailed = true;
-				spdlog::error("engine: cannot load {} (error {})", Utf8(path), ::GetLastError());
+				spdlog::error("engine: cannot load {} (error {}); install the Auto Translation Core file of your language", Utf8(path), ::GetLastError());
 				return false;
 			}
-			s.load = reinterpret_cast<LoadFn>(::GetProcAddress(s.dll, "mcmat_load"));
-			s.translate = reinterpret_cast<TranslateFn>(::GetProcAddress(s.dll, "mcmat_translate"));
-			s.free = reinterpret_cast<FreeFn>(::GetProcAddress(s.dll, "mcmat_free"));
-			s.unload = reinterpret_cast<UnloadFn>(::GetProcAddress(s.dll, "mcmat_unload"));
-			const auto version = reinterpret_cast<VersionFn>(::GetProcAddress(s.dll, "mcmat_version"));
-			if (!s.load || !s.translate || !s.free || !s.unload) {
+			using GetApiFn = const TcApi1* (*)(int);
+			const auto getApi = reinterpret_cast<GetApiFn>(::GetProcAddress(s.dll, "TC_GetApi"));
+			s.api = getApi ? getApi(TC_API_VERSION_1) : nullptr;
+			if (!s.api || !s.api->Version || !s.api->GetModel || !s.api->ReleaseModel || !s.api->Translate || !s.api->Free) {
 				s.dllFailed = true;
+				s.api = nullptr;
 				spdlog::error("engine: {} is not the expected library", Utf8(path));
 				return false;
 			}
-			spdlog::info("engine: loaded ({})", version ? version() : "?");
+			char version[128]{};
+			s.api->Version(version, sizeof(version));
+			spdlog::info("engine: core loaded ({})", version);
 			return true;
 		}
 
-		// The exact size of each model this plugin ships with. A damaged or
-		// swapped file must never reach the engine.
-		std::uintmax_t ExpectedSize(std::string_view a_name)
+		// Hex SHA-256 of a file, or empty on any error.
+		std::string Sha256Hex(const std::filesystem::path& a_file)
 		{
-			static constexpr std::pair<std::string_view, std::uintmax_t> sizes[] = {
-				{ "en-pt", 31561787 }, { "en-ru", 42992955 }, { "en-ja", 43849787 },
-				{ "en-zh", 43849787 }, { "ru-en", 31561787 }, { "zh-en", 59504955 },
-				{ "en-es", 31561787 }, { "en-ko", 59504955 }, { "ko-en", 59504955 },
-				{ "en-it", 31561787 }, { "ja-en", 59504955 }, { "es-en", 31561787 }, { "pt-en", 31561787 },
-				{ "it-en", 31561787 }, { "en-de", 31561787 }, { "en-fr", 31561787 }, { "fr-en", 31561787 }, { "de-en", 31561787 }, { "en-pl", 31561787 },
-			};
-			for (const auto& [name, size] : sizes) {
-				if (name == a_name) {
-					return size;
+			BCRYPT_ALG_HANDLE  alg = nullptr;
+			BCRYPT_HASH_HANDLE hash = nullptr;
+			std::string        out;
+			if (BCryptOpenAlgorithmProvider(&alg, BCRYPT_SHA256_ALGORITHM, nullptr, 0) != 0) {
+				return out;
+			}
+			DWORD objLen = 0;
+			DWORD got = 0;
+			if (BCryptGetProperty(alg, BCRYPT_OBJECT_LENGTH, reinterpret_cast<PUCHAR>(&objLen), sizeof(objLen), &got, 0) == 0) {
+				std::vector<UCHAR> obj(objLen);
+				if (BCryptCreateHash(alg, &hash, obj.data(), objLen, nullptr, 0, 0) == 0) {
+					std::ifstream     in(a_file, std::ios::binary);
+					std::vector<char> buf(1 << 20);
+					bool              ok = static_cast<bool>(in);
+					while (ok && in) {
+						in.read(buf.data(), static_cast<std::streamsize>(buf.size()));
+						const auto n = in.gcount();
+						if (n > 0 && BCryptHashData(hash, reinterpret_cast<PUCHAR>(buf.data()), static_cast<ULONG>(n), 0) != 0) {
+							ok = false;
+						}
+					}
+					DWORD digestLen = 0;
+					if (ok && BCryptGetProperty(alg, BCRYPT_HASH_LENGTH, reinterpret_cast<PUCHAR>(&digestLen), sizeof(digestLen), &got, 0) == 0) {
+						std::vector<UCHAR> digest(digestLen);
+						if (BCryptFinishHash(hash, digest.data(), digestLen, 0) == 0) {
+							static constexpr char hex[] = "0123456789abcdef";
+							for (const auto b : digest) {
+								out.push_back(hex[b >> 4]);
+								out.push_back(hex[b & 15]);
+							}
+						}
+					}
+					BCryptDestroyHash(hash);
 				}
 			}
-			return 0;
+			BCryptCloseAlgorithmProvider(alg, 0);
+			return out;
 		}
 
-		Model* GetModel(const std::string& a_name)
+		// The "bytes" and "sha256" of one file in the pair's manifest.json (written by the Core).
+		bool ManifestEntry(const std::string& a_json, std::string_view a_file, std::uintmax_t& a_bytes, std::string& a_sha)
+		{
+			const auto key = "\"" + std::string(a_file) + "\"";
+			const auto at = a_json.find(key);
+			if (at == std::string::npos) {
+				return false;
+			}
+			const auto end = a_json.find('}', at);
+			const auto block = a_json.substr(at, end == std::string::npos ? std::string::npos : end - at);
+			const auto b = block.find("\"bytes\"");
+			const auto s = block.find("\"sha256\"");
+			if (b == std::string::npos || s == std::string::npos) {
+				return false;
+			}
+			const auto colon = block.find(':', b);
+			if (colon == std::string::npos) {
+				return false;
+			}
+			a_bytes = std::strtoull(block.c_str() + colon + 1, nullptr, 10);
+			const auto q1 = block.find('"', block.find(':', s) + 1);
+			const auto q2 = q1 == std::string::npos ? std::string::npos : block.find('"', q1 + 1);
+			if (q2 == std::string::npos) {
+				return false;
+			}
+			a_sha = block.substr(q1 + 1, q2 - q1 - 1);
+			return a_bytes > 0 && a_sha.size() == 64;
+		}
+
+		// Size and SHA-256 of the three files against the pair's manifest.json. A damaged file never reaches the engine.
+		bool VerifyModel(const std::filesystem::path& a_dir)
+		{
+			std::ifstream in(a_dir / L"manifest.json", std::ios::binary);
+			if (!in) {
+				return false;
+			}
+			std::string json((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+			for (const char* name : { "model.bin", "vocab.src.spm", "vocab.trg.spm" }) {
+				std::uintmax_t bytes = 0;
+				std::string    sha;
+				if (!ManifestEntry(json, name, bytes, sha)) {
+					return false;
+				}
+				const auto file = a_dir / std::filesystem::path(name, std::filesystem::path::format::generic_format);
+				std::error_code ec;
+				if (std::filesystem::file_size(file, ec) != bytes || ec) {
+					return false;
+				}
+				if (Sha256Hex(file) != sha) {
+					return false;
+				}
+			}
+			return true;
+		}
+
+		TcModel* GetModel(const std::string& a_name)
 		{
 			auto& s = S();
 			if (const auto it = s.models.find(a_name); it != s.models.end()) {
@@ -103,19 +181,16 @@ namespace mcmat::engine
 			if (s.broken.contains(a_name)) {
 				return nullptr;
 			}
-			const auto      dir = s.modDir / L"models" / a_name;
-			const auto      model = dir / L"model.bin";
-			const auto      vocabSrc = dir / L"vocab.src.spm";
-			const auto      vocabTrg = dir / L"vocab.trg.spm";
+			const auto      dir = s.coreDir / L"models" / a_name;
 			std::error_code ec;
-			if (!std::filesystem::exists(model, ec) || !std::filesystem::exists(vocabSrc, ec) || !std::filesystem::exists(vocabTrg, ec)) {
+			if (!std::filesystem::exists(dir / L"model.bin", ec) || !std::filesystem::exists(dir / L"vocab.src.spm", ec) || !std::filesystem::exists(dir / L"vocab.trg.spm", ec)) {
 				s.broken.insert(a_name);
-				spdlog::warn("engine: model {} is not installed", a_name);
+				spdlog::warn("engine: model {} is not installed in the Auto Translation Core", a_name);
 				return nullptr;
 			}
-			if (const auto size = std::filesystem::file_size(model, ec); ec || size != ExpectedSize(a_name)) {
+			if (!VerifyModel(dir)) {
 				s.broken.insert(a_name);
-				spdlog::error("engine: model {} is damaged (reinstall the mod)", a_name);
+				spdlog::error("engine: model {} is damaged (reinstall the Auto Translation Core file)", a_name);
 				return nullptr;
 			}
 			// Two models per route at most are in use at a time: past three loaded,
@@ -127,17 +202,17 @@ namespace mcmat::engine
 						oldest = it;
 					}
 				}
-				s.unload(oldest->second);
+				s.api->ReleaseModel(oldest->second);
 				spdlog::info("engine: model {} released", oldest->first);
 				s.models.erase(oldest);
 			}
-			const auto modelPath = Utf8(model), srcPath = Utf8(vocabSrc), trgPath = Utf8(vocabTrg);
 
-			char  error[512]{};
-			auto* loaded = s.load(modelPath.c_str(), srcPath.c_str(), trgPath.c_str(), nullptr /* no word shortlist: results must not depend on the batch */, error, sizeof(error));
-			if (!loaded) {
+			TcModel* loaded = nullptr;
+			char     error[512]{};
+			const int rc = s.api->GetModel(Utf8(dir).c_str(), &loaded, error, sizeof(error));
+			if (rc != 0 || !loaded) {
 				s.broken.insert(a_name);
-				spdlog::error("engine: model {} failed to load: {}", a_name, error);
+				spdlog::error("engine: model {} failed to load ({}): {}", a_name, rc, error);
 				return nullptr;
 			}
 			spdlog::info("engine: model {} ready", a_name);
@@ -148,7 +223,9 @@ namespace mcmat::engine
 
 	void Init(std::filesystem::path a_modDir)
 	{
-		S().modDir = std::move(a_modDir);
+		auto& s = S();
+		s.modDir = std::move(a_modDir);
+		s.coreDir = s.modDir.parent_path() / L"TranslationCore";
 	}
 
 	Result Translate(std::string_view a_model, std::span<const std::string> a_in, std::vector<std::string>& a_out)
@@ -157,7 +234,7 @@ namespace mcmat::engine
 		if (a_in.empty()) {
 			return Result::kOk;
 		}
-		if (!LoadDll()) {
+		if (!LoadCore()) {
 			return Result::kUnavailable;
 		}
 		const std::string name(a_model);
@@ -167,7 +244,8 @@ namespace mcmat::engine
 			// are, and the other routes still run (the session is not stopped).
 			return Result::kMissing;
 		}
-		S().lastUse[name] = ++S().uses;
+		auto& s = S();
+		s.lastUse[name] = ++s.uses;
 
 		std::vector<const char*> inputs;
 		inputs.reserve(a_in.size());
@@ -176,13 +254,12 @@ namespace mcmat::engine
 		}
 		std::vector<char*> outputs(a_in.size(), nullptr);
 		char               error[512]{};
-		const int          rc = S().translate(model, inputs.data(), static_cast<int>(inputs.size()), outputs.data(), error, sizeof(error));
+		const int          rc = s.api->Translate(model, inputs.data(), static_cast<int>(inputs.size()), outputs.data(), error, sizeof(error));
 		if (rc != 0) {
 			spdlog::error("engine: {} failed ({}): {}", a_model, rc, error);
-			// A model that failed is not used again: it is loaded fresh on the next
-			// call. Several failures in a row and it is left alone for the session.
-			auto& s = S();
-			s.unload(model);
+			// A model that failed is loaded fresh on the next call. Several failures in a row
+			// and it is left alone for the session.
+			s.api->ReleaseModel(model);
 			s.models.erase(name);
 			if (++s.failures[name] >= 6) {
 				s.broken.insert(name);
@@ -191,12 +268,12 @@ namespace mcmat::engine
 			}
 			return Result::kFailed;
 		}
-		S().failures[name] = 0;
+		s.failures[name] = 0;
 		a_out.reserve(outputs.size());
 		for (auto* out : outputs) {
 			a_out.emplace_back(out ? out : "");
 			if (out) {
-				S().free(out);
+				s.api->Free(out);
 			}
 		}
 		return Result::kOk;
@@ -205,8 +282,10 @@ namespace mcmat::engine
 	void Unload()
 	{
 		auto& s = S();
-		for (auto& [name, model] : s.models) {
-			s.unload(model);
+		if (s.api) {
+			for (auto& [name, model] : s.models) {
+				s.api->ReleaseModel(model);
+			}
 		}
 		if (!s.models.empty()) {
 			spdlog::info("engine: models released");
