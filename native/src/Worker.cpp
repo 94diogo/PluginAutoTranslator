@@ -33,6 +33,14 @@ namespace pat::worker
 			case mcmat::text::Lang::kJapanese: return "プラグインを翻訳中...";
 			case mcmat::text::Lang::kKorean: return "플러그인 번역 중...";
 			case mcmat::text::Lang::kPolish: return "Tlumaczenie pluginow...";  // ASCII: the HUD font has no Polish letters
+			case mcmat::text::Lang::kArabic: return "جارٍ ترجمة الإضافات...";
+			case mcmat::text::Lang::kUrdu: return "پلگ ان ترجمہ ہو رہے ہیں...";
+			case mcmat::text::Lang::kMarathi: return "प्लगइन अनुवादित होत आहेत...";
+			case mcmat::text::Lang::kChineseTraditional: return "正在翻譯外掛...";
+			case mcmat::text::Lang::kVietnamese: return "Đang dịch plugin...";
+			case mcmat::text::Lang::kIcelandic: return "Þýði viðbætur...";
+			case mcmat::text::Lang::kHindi: return "प्लगइन का अनुवाद हो रहा है...";
+			case mcmat::text::Lang::kBengali: return "প্লাগইন অনুবাদ করা হচ্ছে...";
 			default: return "Traduzindo plugins...";
 			}
 		}
@@ -50,6 +58,14 @@ namespace pat::worker
 			case mcmat::text::Lang::kJapanese: return "プラグインの翻訳が完了しました。ゲームを再起動してください。";
 			case mcmat::text::Lang::kKorean: return "플러그인 번역 완료. 게임을 다시 시작하세요.";
 			case mcmat::text::Lang::kPolish: return "Pluginy przetlumaczone. Uruchom gre ponownie.";  // ASCII: the HUD font has no Polish letters
+			case mcmat::text::Lang::kArabic: return "تمت ترجمة الإضافات. أعد تشغيل اللعبة.";
+			case mcmat::text::Lang::kUrdu: return "پلگ ان ترجمہ ہو گئے۔ گیم دوبارہ شروع کریں۔";
+			case mcmat::text::Lang::kMarathi: return "प्लगइन अनुवादित झाले. गेम पुन्हा सुरू करा.";
+			case mcmat::text::Lang::kChineseTraditional: return "外掛已翻譯完成。請重新啟動遊戲。";
+			case mcmat::text::Lang::kVietnamese: return "Đã dịch xong plugin. Hãy khởi động lại game.";
+			case mcmat::text::Lang::kIcelandic: return "Viðbætur þýddar. Endurræstu leikinn.";
+			case mcmat::text::Lang::kHindi: return "प्लगइन का अनुवाद हो गया। गेम दोबारा शुरू करें।";
+			case mcmat::text::Lang::kBengali: return "প্লাগইন অনুবাদ সম্পন্ন। গেমটি আবার চালু করুন।";
 			default: return "Plugins traduzidos. Reinicie o jogo.";
 			}
 		}
@@ -69,6 +85,14 @@ namespace pat::worker
 			case mcmat::text::Lang::kJapanese: return "翻訳が必要なプラグインはありませんでした。";
 			case mcmat::text::Lang::kKorean: return "번역이 필요한 플러그인이 없습니다.";
 			case mcmat::text::Lang::kPolish: return "Zaden plugin nie wymagal tlumaczenia.";  // ASCII: the HUD font has no Polish letters
+			case mcmat::text::Lang::kArabic: return "لم يحتج أي إضافة إلى ترجمة.";
+			case mcmat::text::Lang::kUrdu: return "کسی پلگ ان کو ترجمے کی ضرورت نہیں تھی۔";
+			case mcmat::text::Lang::kMarathi: return "कोणत्याही प्लगइनला अनुवादाची गरज नव्हती.";
+			case mcmat::text::Lang::kChineseTraditional: return "沒有外掛需要翻譯。";
+			case mcmat::text::Lang::kVietnamese: return "Không có plugin nào cần dịch.";
+			case mcmat::text::Lang::kIcelandic: return "Engin viðbót þurfti þýðingu.";
+			case mcmat::text::Lang::kHindi: return "किसी भी प्लगइन को अनुवाद की ज़रूरत नहीं थी।";
+			case mcmat::text::Lang::kBengali: return "কোনো প্লাগইনের অনুবাদের প্রয়োজন ছিল না।";
 			default: return "Nenhum plugin precisou de tradução.";
 			}
 		}
@@ -313,7 +337,14 @@ namespace pat::worker
 	{
 		output::Init(std::move(a_userDir), a_dataDir / L"SKSE" / L"Plugins" / L"DynamicStringDistributor");
 		std::thread([dataDir = std::move(a_dataDir), modDir = std::move(a_modDir), a_lang]() {
-			Run(dataDir, modDir, a_lang);
+			// An exception that leaves this thread ends the whole game process (abort, 0xc0000409): log the reason instead.
+				try {
+					Run(dataDir, modDir, a_lang);
+				} catch (const std::exception& e) {
+					spdlog::error("worker: stopped by an exception: {}", e.what());
+				} catch (...) {
+					spdlog::error("worker: stopped by an unknown exception");
+				}
 		}).detach();
 	}
 }

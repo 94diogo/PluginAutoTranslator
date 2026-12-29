@@ -1,0 +1,122 @@
+[font=Trebuchet MS]
+[center][img]https://raw.githubusercontent.com/94diogo/PluginAutoTranslator/main/docs/images/titulo_pat.png[/img]
+[i]One mod file for every language the Core supports.[/i]
+[size=2][color=#8a8f99]Version 2.0.0[/color][/size][/center]
+
+[line]
+
+Half of a modded game is written in English: item names, spells, perks, quest text, descriptions and messages inside the plugin files. This mod reads the plugins in your load order and translates that text for you, so you don't have to. No setup, no account. It needs the Auto Translation Core (0.3.0 or newer), a free mod that does the translating.
+
+[size=4][color=#e0b050][b]What it does[/b][/color][/size]
+[list]
+[*]It reads the active ESP and ESM plugins in your load order (except the ones listed below) and finds the text in them: names, descriptions, quest and message text.
+[*]Also translates the records that a mod changes from another plugin (for example a potion or ingredient from Skyrim.esm that a mod renames). When two plugins change the same text, the one that loads last is used, as the game does.
+[*]It works by itself. There's no menu: you install the Core file of your language, then this mod, and play.
+[*]It doesn't change any plugin file. The translations go through Dynamic String Distributor, so your mods stay as their authors made them. If you remove the mod, delete the PAT_*.json files it wrote in [font=Courier New]Data\SKSE\Plugins\DynamicStringDistributor\[/font] (one folder per plugin); then you get the original text back.
+[*]It translates once and keeps the result. When you add or update a plugin, you'll see its text the next time you play.
+[*]It runs fully offline, on your own PC. Nothing is sent anywhere.
+[/list]
+
+[size=4][color=#e0b050][b]What it does not translate[/b][/color][/size]
+[list]
+[*]Dialogue. The [url=https://www.nexusmods.com/skyrimspecialedition/mods/204122]Dialogue Auto Translator[/url] does that part.
+[*]Menus. The [url=https://www.nexusmods.com/skyrimspecialedition/mods/203404]MCM Auto Translator[/url] does that part.
+[*]Menus of SKSE (the SKSE Menu Framework). The [url=https://www.nexusmods.com/skyrimspecialedition/mods/204301]SKSE Menu Auto Translator[/url] does that part.
+[*]Scripts, names of files, and the text the game uses to find things.
+[*]The plugins that come with the game and Creation Club (Skyrim.esm, Update.esm, Dawnguard.esm, HearthFires.esm, Dragonborn.esm, and the ccXXX files).
+[*]Plugins whose text is kept in string tables (localized plugins) and light plugins (ESL). They are skipped in this version.
+[*]Text that is already in the language you play in is kept as it is.
+[/list]
+
+[size=4][color=#e0b050][b]What's new in 2.0.0[/b][/color][/size]
+[list]
+[*]Translation now runs on [url=https://www.nexusmods.com/skyrimspecialedition/mods/205544]Auto Translation Core[/url] 0.3.0. Install it first (see Requirements). The language comes from the Core, so this one file works for every language.
+[*]Nineteen languages, up from ten. New: [b]Polski[/b], [b]العربية[/b], [b]اردو[/b], [b]हिन्दी[/b], [b]मराठी[/b], [b]বাংলা[/b], [b]Tiếng Việt[/b], [b]Íslenska[/b] and [b]中文 (繁體)[/b].
+[*]Plugins with a large header, such as the [url=https://www.nexusmods.com/skyrimspecialedition/mods/266]Unofficial Skyrim Special Edition Patch[/url], are read now. They were skipped before.
+[/list]
+
+[font=Trebuchet MS][size=2][color=#8a8f99]Older versions:[/color][/size][/font]
+[spoiler]
+[color=#f0c850][b]1.2.0[/b][/color]: German, Japanese, Korean and Polish downloads, with a CJK font for books and menus. Plugins that change the same record are handled in load order: the last plugin wins. Changing the Language in PluginAutoTranslator.ini translates everything again. If a language model is missing, the translations you already have are kept.
+[/spoiler]
+The files of 1.2.0 and earlier don't need the Auto Translation Core. They translate on their own, as before, so you can keep using them without it. They stay on this page as archived files.
+
+[size=4][color=#e0b050][b]Languages[/b][/color][/size]
+The language is the one set in the Auto Translation Core (TranslationCore.ini), chosen when you install the Core. Only one language is active at a time.
+[list]
+[*][b]Português (Brasil)[/b]
+[*][b]English[/b]
+[*][b]Español[/b]
+[*][b]Italiano[/b]
+[*][b]Deutsch[/b]
+[*][b]Chinese (简体中文)[/b]
+[*][b]Chinese (繁體中文)[/b]
+[*][b]Français[/b]
+[*][b]Русский[/b]
+[*][b]日本語[/b]
+[*][b]한국어[/b]
+[*][b]Polski[/b]
+[*][b]Tiếng Việt[/b]
+[*][b]Íslenska[/b]
+[*][b]العربية[/b]
+[*][b]اردو[/b]
+[*][b]हिन्दी[/b]
+[*][b]मराठी[/b]
+[*][b]বাংলা[/b]
+[/list]
+The mod translates the text of your plugins into the language the Core is set to, whatever language of this list the plugin is written in. Polish is only a target: text written in Polish stays as it is in the other languages. Text already in your language stays as it is, so you won't lose anything you already read.
+
+[size=4][color=#e0b050][b]Installation[/b][/color][/size]
+[list]
+[*]Install the Auto Translation Core file of your language, version 0.3.0 or newer, first. The Core sets the language.
+[*]Then install this mod. Don't install more than one copy of it.
+[*]The files of 1.2.0 and earlier (one file per language) don't need the Core. They stay on this page as archived files.
+[*]Install it with your mod manager, like any other mod, and keep it enabled.
+[*]Start the game. The first run translates your plugins. Restart the game once when the translated text is ready, and you're set.
+[/list]
+
+[size=4][color=#e0b050][b]How it works[/b][/color][/size]
+The first time you start the game with the mod, the DLL reads your plugins and translates the text in the background, at low priority, so it does not slow down the game. The translated text appears after the game restarts once, because Dynamic String Distributor reads its files when the game loads.
+
+After that there is nothing to wait for: the translations are kept, and only new or updated plugins are read again.
+
+[size=4][color=#e0b050][b]Requirements[/b][/color][/size]
+[list]
+[*][url=https://skse.silverlock.org/]SKSE64[/url]
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/32444]Address Library for SKSE Plugins[/url]
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/107676]Dynamic String Distributor[/url] (required: the mod gives it the translations)
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/205544]Auto Translation Core[/url], version 0.3.0 or newer (required for 2.0.0: it does the translating; the files of 1.2.0 and earlier don't need it)
+[*][url=https://aka.ms/vs/17/release/vc_redist.x64.exe]Microsoft Visual C++ 2015-2022 Redistributable (x64)[/url] (required: without it the plugin does not load and Windows reports a missing VCRUNTIME140 DLL)
+[/list]
+
+[size=4][color=#e0b050][b]Works alongside[/b][/color][/size]
+[list]
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/203404]MCM Auto Translator[/url]: translates the menus. This mod translates the plugin text.
+[/list]
+
+[size=4][color=#e0b050][b]Good to know[/b][/color][/size]
+[list]
+[*]It's a machine translation. It's good for understanding a text, not perfect. Some lines will read odd, and you'll notice it.
+[*]A text that the mod can't read safely is left in its original language. Better the English than a broken line.
+[*]Some lines from 3DNPC can come out corrupted, because of the translation model. The title of the book "Daedric Bounty Note" stays in English.
+[*]Plugin names and game names (Falmer, Dremora, Forsworn...) aren't translated, so you can still find them and you won't get lost in the menus.
+[*]It works on Skyrim Special Edition and Anniversary Edition, not on VR. I tested it on Anniversary Edition 1.6.1170.
+[/list]
+
+[line]
+
+[center][size=4][color=#e0b050][b]Other mods I made[/b][/color][/size]
+[url=https://www.nexusmods.com/skyrimspecialedition/mods/200247][img]https://raw.githubusercontent.com/94diogo/MCMAutoTranslator/main/docs/images/outro_fae.gif[/img][/url] [url=https://www.nexusmods.com/skyrimspecialedition/mods/203404][img]https://raw.githubusercontent.com/94diogo/MCMAutoTranslator/main/docs/images/outro_mat.gif[/img][/url] [url=https://www.nexusmods.com/skyrimspecialedition/mods/201843][img]https://raw.githubusercontent.com/94diogo/MCMAutoTranslator/main/docs/images/outro_fai.gif[/img][/url] [url=https://www.nexusmods.com/skyrimspecialedition/mods/204122][img]https://raw.githubusercontent.com/94diogo/MCMAutoTranslator/main/docs/images/outro_dat.gif[/img][/url] [url=https://www.nexusmods.com/skyrimspecialedition/mods/204301][img]https://raw.githubusercontent.com/94diogo/SKSEMenuAutoTranslator/main/docs/images/outro_smat.png[/img][/url] [url=https://www.nexusmods.com/skyrimspecialedition/mods/205544][img]https://raw.githubusercontent.com/94diogo/AutoTranslationCore/main/docs/images/outro_core.gif[/img][/url]
+
+[url=https://www.paypal.com/donate?token=dcAXbmIF-95MwPJnKVaeSSdzAhFgza6NsdlOncr_4BDYRkqIYs9HBvU0vWNfPQB0QsYjSojLKQPeKNbG&local.x=US][img]https://www.paypalobjects.com/webstatic/mktg/Logo/pp-logo-100px.png[/img][/url]
+[size=3][color=#f3e2b8][i]If the game finally speaks your language, you can leave a few septims for the scribe with the PayPal logo above or the [b]Donate[/b] button at the top of this page.[/i][/color][/size]
+[size=2][color=#8a8f99]Always optional. Everything in the mod stays free.[/color][/size][/center]
+
+[size=4][color=#e0b050][b]Credits[/b][/color][/size]
+[list]
+[*]Language models from Mozilla's [url=https://github.com/mozilla/translations]Firefox Translations[/url] project (Mozilla Public License 2.0), used through Auto Translation Core.
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/107676]Dynamic String Distributor[/url], by its author.
+[*][url=https://github.com/alandtse/CommonLibSSE-NG]CommonLibSSE-NG[/url].
+[/list]
+
+[size=2]Source code: [url=https://github.com/94diogo/PluginAutoTranslator]GitHub[/url][/size][/font]

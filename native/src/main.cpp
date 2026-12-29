@@ -1,13 +1,13 @@
 #include "PCH.h"
 
-#include "Polish.h"
+#include "Engine.h"
 #include "Worker.h"
 
 #include <spdlog/sinks/basic_file_sink.h>
 
 namespace
 {
-	constexpr auto kVersion = "1.2.0"sv;
+	constexpr auto kVersion = "2.0.0"sv;
 
 	void InitLog()
 	{
@@ -35,13 +35,9 @@ namespace
 		return std::filesystem::path(std::wstring(buffer, length)).parent_path();
 	}
 
-	// The file the player downloaded says which language it is for (as in MCM Auto Translator).
-	std::optional<mcmat::text::Lang> ReadLanguage(const std::filesystem::path& a_ini, std::wstring& a_code)
+	// The language code (PTBR, RUSSIAN, ...) of the Auto Translation Core, or of this plugin's own INI.
+	std::optional<mcmat::text::Lang> LangFromCode(std::wstring language)
 	{
-		wchar_t value[64]{};
-		::GetPrivateProfileStringW(L"General", L"Language", L"", value, static_cast<DWORD>(std::size(value)), a_ini.c_str());
-		a_code = value;
-		std::wstring language(value);
 		for (auto& c : language) {
 			c = static_cast<wchar_t>(::towupper(c));
 		}
@@ -49,11 +45,14 @@ namespace
 		if (language == L"PTBR" || language == L"PORTUGUESE") {
 			return Lang::kPortugueseBR;
 		}
+		if (language == L"RUSSIAN") {
+			return Lang::kRussian;
+		}
 		if (language == L"JAPANESE") {
 			return Lang::kJapanese;
 		}
-		if (language == L"KOREAN") {
-			return Lang::kKorean;
+		if (language == L"CHINESE") {
+			return Lang::kChinese;
 		}
 		if (language == L"ENGLISH") {
 			return Lang::kEnglish;
@@ -61,25 +60,69 @@ namespace
 		if (language == L"SPANISH") {
 			return Lang::kSpanish;
 		}
+		if (language == L"KOREAN") {
+			return Lang::kKorean;
+		}
 		if (language == L"ITALIAN") {
 			return Lang::kItalian;
-		}
-		if (language == L"CHINESE") {
-			return Lang::kChinese;
 		}
 		if (language == L"GERMAN") {
 			return Lang::kGerman;
 		}
-		if (language == L"RUSSIAN") {
-			return Lang::kRussian;
+		if (language == L"POLISH") {
+			return Lang::kPolish;
 		}
 		if (language == L"FRENCH") {
 			return Lang::kFrench;
 		}
-		if (language == L"POLISH") {
-			return Lang::kPolish;
+		if (language == L"ARABIC") {
+			return Lang::kArabic;
+		}
+		if (language == L"URDU") {
+			return Lang::kUrdu;
+		}
+		if (language == L"MARATHI") {
+			return Lang::kMarathi;
+		}
+		if (language == L"CHINESE_TRADITIONAL") {
+			return Lang::kChineseTraditional;
+		}
+		if (language == L"VIETNAMESE") {
+			return Lang::kVietnamese;
+		}
+		if (language == L"ICELANDIC") {
+			return Lang::kIcelandic;
+		}
+		if (language == L"INDONESIAN") {
+			return Lang::kIndonesian;
+		}
+		if (language == L"HINDI") {
+			return Lang::kHindi;
+		}
+		if (language == L"BENGALI") {
+			return Lang::kBengali;
 		}
 		return std::nullopt;
+	}
+
+	// The Auto Translation Core (API v2) says the language it is installed for. Without v2 (an older
+	// Core), the language is the one in this plugin's own INI, as before.
+	std::optional<mcmat::text::Lang> ReadLanguage(const std::filesystem::path& a_ini, const std::filesystem::path& a_modDir, std::wstring& a_code)
+	{
+		std::string coreCode;
+		const int   rc = mcmat::engine::InstallLanguage(a_modDir, coreCode);
+		if (rc == 0) {
+			a_code = mcmat::text::Widen(coreCode);
+			return LangFromCode(a_code);
+		}
+		if (rc > 0) {
+			spdlog::error("Auto Translation Core: TranslationCore.ini has no valid language (code {})", rc);
+			return std::nullopt;
+		}
+		wchar_t value[64]{};
+		::GetPrivateProfileStringW(L"General", L"Language", L"", value, static_cast<DWORD>(std::size(value)), a_ini.c_str());
+		a_code = value;
+		return LangFromCode(value);
 	}
 
 	void OnDataLoaded()
@@ -89,17 +132,12 @@ namespace
 		const auto modDir = pluginsDir / L"PluginAutoTranslator";
 
 		std::wstring code;
-		const auto   language = ReadLanguage(pluginsDir / L"PluginAutoTranslator.ini", code);
+		const auto   language = ReadLanguage(pluginsDir / L"PluginAutoTranslator.ini", modDir, code);
 		if (!language) {
-			spdlog::error("PluginAutoTranslator.ini has no valid Language: nothing will be translated");
+			spdlog::error("no valid language (Auto Translation Core or PluginAutoTranslator.ini): nothing will be translated");
 			return;
 		}
 		spdlog::info("language {}", mcmat::text::Narrow(code));
-		// fastText language guard: without it Polish text is not recognized and is left to the other models.
-		if (!mcmat::polish::Init(modDir / L"lid.176.ftz")) {
-			spdlog::warn("lid.176.ftz missing or wrong size: Polish text is not recognized");
-		}
-
 		// The state and cache live in %LOCALAPPDATA% (not Documents: OneDrive locks those files).
 		// One folder per language: a player who switches packages starts clean.
 		wchar_t* local = nullptr;
