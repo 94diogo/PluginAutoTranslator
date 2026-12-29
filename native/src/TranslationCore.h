@@ -41,6 +41,7 @@ extern "C" {
 #endif
 
 #define TC_API_VERSION_1 1
+#define TC_API_VERSION_2 2
 
 typedef struct TcModel TcModel; /* opaco: handle de uma referência a um par do cache */
 
@@ -72,7 +73,27 @@ typedef struct TcApi1 {
     int (*Loaded)(const char* pairDir);
 } TcApi1;
 
-/* Devolve a tabela da versão pedida, ou NULL se a versão não existir. */
+/* API v2: a v1 inteira, sem mudança, mais InstallLanguage. Só TC_GetApi(2) devolve esta tabela.
+ * Como v1 é o primeiro campo, um ponteiro para TcApi2 também é um ponteiro para TcApi1.
+ * Uso: const TcApi2* a = (const TcApi2*)TC_GetApi(2); a->v1.Translate(...); a->InstallLanguage(...). */
+typedef struct TcApi2 {
+    TcApi1 v1;
+
+    /* Lê o idioma da instalação em <jogo>\Data\SKSE\Plugins\TranslationCore\TranslationCore.ini, seção [General],
+     * chave Language. Grava o código canônico (ex.: "PTBR", "RUSSIAN", "CHINESE_TRADITIONAL") em out, sem
+     * truncar (out precisa de pelo menos 32 bytes). Não carrega modelo e não traduz nada.
+     * Códigos de retorno:
+     *   0  sucesso
+     *   1  arquivo TranslationCore.ini ausente ou ilegível
+     *   2  seção [General] ou chave Language ausente ou vazia
+     *   3  código desconhecido (a comparação é exata, em maiúsculas, depois de tirar espaços)
+     *   9  erro interno
+     * Em erro, out fica vazio e a mensagem vai para err e para TranslationCore.log (na mesma pasta). Quem chama
+     * não deve traduzir nada quando o retorno não for 0. */
+    int (*InstallLanguage)(char* out, int outlen, char* err, int errlen);
+} TcApi2;
+
+/* Devolve a tabela da versão pedida, ou NULL se a versão não existir. Para version 2, o ponteiro é um TcApi2. */
 TC_API const TcApi1* TC_GetApi(int version);
 
 #ifdef __cplusplus

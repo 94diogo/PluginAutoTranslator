@@ -11,6 +11,11 @@ namespace mcmat::engine
 {
 	void Init(std::filesystem::path a_modDir);
 
+	// The language the Auto Translation Core is installed for (TC_GetApi(2), InstallLanguage).
+	// Returns -1 when the Core has no API v2 (or is missing): the caller uses its own language.
+	// Returns 0 with a_code filled, or the Core's error code (nothing is translated then).
+	int InstallLanguage(std::filesystem::path a_modDir, std::string& a_code);
+
 	enum class Result
 	{
 		kOk,

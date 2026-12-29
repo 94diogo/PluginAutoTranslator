@@ -228,6 +228,31 @@ namespace mcmat::engine
 		s.coreDir = s.modDir.parent_path() / L"TranslationCore";
 	}
 
+	int InstallLanguage(std::filesystem::path a_modDir, std::string& a_code)
+	{
+		a_code.clear();
+		Init(std::move(a_modDir));
+		if (!LoadCore()) {
+			return -1;
+		}
+		auto& s = S();
+		using GetApiFn = const TcApi1* (*)(int);
+		const auto getApi = reinterpret_cast<GetApiFn>(::GetProcAddress(s.dll, "TC_GetApi"));
+		const auto* v2 = getApi ? reinterpret_cast<const TcApi2*>(getApi(TC_API_VERSION_2)) : nullptr;
+		if (!v2 || !v2->InstallLanguage) {
+			return -1;
+		}
+		char out[64]{};
+		char err[256]{};
+		const int rc = v2->InstallLanguage(out, sizeof(out), err, sizeof(err));
+		if (rc != 0) {
+			spdlog::error("engine: InstallLanguage failed ({}): {}", rc, err);
+			return rc;
+		}
+		a_code = out;
+		return 0;
+	}
+
 	Result Translate(std::string_view a_model, std::span<const std::string> a_in, std::vector<std::string>& a_out)
 	{
 		a_out.clear();
